@@ -1,0 +1,50 @@
+{
+  "slug": "q-learning",
+  "label": "Q-Learning",
+  "category": "强化学习",
+  "order": 300,
+  "questions": [
+    {
+      "id": 205,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Q-Learning算法最初是在哪一年提出的？",
+      "options": [
+        "A. 1985年",
+        "B. 1989年",
+        "C. 1992年",
+        "D. 2013年"
+      ],
+      "correct": 1,
+      "explanation": "**Q-Learning**由Christopher Watkins在1989年的博士论文中提出，是强化学习历史上的里程碑算法。\n\n**重要时间线**：\n- **1989年**：Q-Learning提出（Watkins）\n- **1992年**：REINFORCE（策略梯度）\n- **2013年**：DQN（DeepMind）\n- **2015年**：DQN Nature论文（Atari超人类）\n\n**Q-Learning核心**：\n学习动作价值函数Q(s,a)，表示在状态s采取动作a的长期回报。\n\n**更新公式**：\n```python\nQ(s,a) ← Q(s,a) + α[r + γ·max Q(s',a') - Q(s,a)]\n              ↑      ↑     ↑\n           当前值  TD目标  学习率\n```\n\n**特点**：\n- Off-policy：可使用旧数据\n- 表格方法：适合小状态空间\n- 收敛保证：在表格情况下收敛到最优\n\n**Q的含义**：Quality（质量），表示动作价值\n\n**DQN革命**（2013-2015）：\n用深度神经网络逼近Q函数，配合经验回放和目标网络，实现Atari游戏超人类表现，开启深度强化学习时代！"
+    },
+    {
+      "id": 206,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "DQN中经验回放(Experience Replay)的主要作用是什么？",
+      "options": [
+        "A. 增加训练数据量",
+        "B. 打破数据相关性，提高样本效率",
+        "C. 加快训练速度",
+        "D. 减少内存占用"
+      ],
+      "correct": 1,
+      "explanation": "**Experience Replay**是DQN的关键创新之一（2013年DeepMind）。\n\n**在线学习的问题**：\n```python\ns1 → a1 → r1 → s2  # 高度相关！\ns2 → a2 → r2 → s3  # 高度相关！\n立即用这些数据训练 → 不稳定\n```\n\n**Experience Replay解决**（选项B）：\n```python\n# 1. 存储经验\nreplay_buffer.store(s, a, r, s')\n\n# 2. 随机采样训练\nbatch = replay_buffer.sample(32)  # 来自不同episode\nQ.update(batch)  # 打破相关性！\n```\n\n**核心优势**：\n\n**1. 打破数据相关性**：\n```\n无Replay: [s1,s2,s3...] 连续相关\n有Replay: [s47,s2,s189...] 随机不相关\n```\n\n**2. 提高样本效率**：\n每个样本可重复使用10-20次\n```python\nsample = (s,a,r,s')\n# 第1次训练\nQ.update(sample)\n# 第2次训练（后续迭代）\nQ.update(sample)  # 重复利用！\n```\n\n**3. 稳定训练**：\n- 梯度方差减小\n- 避免灾难性遗忘\n- 满足IID假设\n\n**实现**：\n```python\nclass ReplayBuffer:\n    def __init__(self, capacity=100000):\n        self.buffer = deque(maxlen=capacity)\n    \n    def push(self, s, a, r, s'):\n        self.buffer.append((s, a, r, s'))\n    \n    def sample(self, batch_size):\n        return random.sample(self.buffer, batch_size)\n```\n\n所以答案是B：打破数据相关性，大幅提高样本效率！"
+    },
+    {
+      "id": 207,
+      "type": "选择",
+      "difficulty": "hard",
+      "question": "Double DQN主要解决了什么问题？",
+      "options": [
+        "A. 训练速度慢",
+        "B. Q值过估计(Overestimation)",
+        "C. 样本效率低",
+        "D. 内存占用大"
+      ],
+      "correct": 1,
+      "explanation": "**Double DQN**（2015）解决了DQN的Q值过估计问题。\n\n**DQN的过估计**（选项B）：\n```python\n# DQN更新\nQ_target = r + γ·max Q_target(s',a')\n              ↑\n           max操作导致过估计！\n```\n\n**为什么过估计？**\n```\nE[max(X1,X2,X3)] ≥ max(E[X1],E[X2],E[X3])\n     ↑总是偏大         ↑真实值\n```\n\n**例子**：\n```python\n# 真实Q值\nQ_true(s',a1) = 10\nQ_true(s',a2) = 8\n\n# 带噪声估计\nQ_est(s',a1) = 10+2 = 12  # 噪声+2\nQ_est(s',a2) = 8-1 = 7\n\nmax(Q_est) = 12 > max(Q_true) = 10  # 过估计！\n```\n\n**Double DQN解决方案**：\n解耦动作选择和价值评估\n```python\n# DQN（同一网络）\na_max = argmax Q(s',a')  # 选择\nQ_target = r + γ·Q_target(s',a_max)  # 评估\n\n# Double DQN（分离）\na_max = argmax Q_online(s',a')  # 在线网络选择\nQ_target = r + γ·Q_target(s',a_max)  # 目标网络评估\n           ↑不同网络！\n```\n\n**为什么有效？**\n两个网络的\"错误\"不相关，相互抵消：\n- 在线网络高估动作A\n- 目标网络不一定高估同一动作\n- 减小过估计！\n\n**实验结果**：\nAtari游戏平均性能提升20%\n\n所以答案是B：解决Q值过估计问题！"
+    }
+  ]
+}

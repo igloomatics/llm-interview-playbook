@@ -1,0 +1,224 @@
+{
+  "slug": "transformer-intro",
+  "label": "Transformer入门",
+  "category": "NLP",
+  "order": 100,
+  "intro": {
+    "title": "Transformer",
+    "subtitle": "Attention Is All You Need",
+    "description": "Transformer是由Google在2017年提出的革命性模型架构，完全基于注意力机制，抛弃了传统的RNN和CNN结构。\n\n**核心创新：**\n- **Self-Attention机制**：允许模型关注输入序列的不同位置，并行计算所有位置之间的关系\n- **位置编码**：使用正弦和余弦函数编码位置信息，让模型理解序列顺序\n- **多头注意力**：从多个角度捕捉不同的语义关系\n- **残差连接和层归一化**：稳定训练过程，支持更深的网络\n\n**架构特点：**\n- Encoder-Decoder结构\n- 每层包含多头自注意力和前馈神经网络\n- 完全可并行化，训练效率高\n\nTransformer开启了NLP领域的新时代，成为BERT、GPT等现代大语言模型的基础架构。",
+    "image": "Transformer.png"
+  },
+  "questions": [
+    {
+      "id": 1,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Transformer模型最初是为哪个任务设计的？",
+      "options": [
+        "A. 图像分类",
+        "B. 机器翻译",
+        "C. 语音识别",
+        "D. 目标检测"
+      ],
+      "correct": 1,
+      "explanation": "Transformer最初在论文《Attention is All You Need》(2017)中提出，是为了解决机器翻译任务。它完全抛弃了RNN和CNN，仅使用注意力机制，在WMT 2014英德和英法翻译任务上取得了SOTA性能。"
+    },
+    {
+      "id": 2,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Self-Attention机制的核心优势是什么？",
+      "options": [
+        "A. 减少模型参数",
+        "B. 可以并行计算，捕捉长距离依赖",
+        "C. 降低计算复杂度",
+        "D. 避免梯度消失"
+      ],
+      "correct": 1,
+      "explanation": "Self-Attention的核心优势是：1) 可以并行计算所有位置的关系，不像RNN需要顺序处理；2) 任意两个位置之间都可以直接交互，路径长度为O(1)，轻松捕捉长距离依赖。这使得Transformer训练更快，效果更好。"
+    },
+    {
+      "id": 3,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Transformer的Encoder和Decoder各由几个相同的层堆叠而成？",
+      "options": [
+        "A. 4层",
+        "B. 6层",
+        "C. 8层",
+        "D. 12层"
+      ],
+      "correct": 1,
+      "explanation": "原始Transformer论文(Attention is All You Need)中，Encoder和Decoder都是6层。这个数字是一个超参数，BERT-base使用12层，BERT-large使用24层，GPT-3使用96层。层数越多，模型容量越大，但计算成本也越高。"
+    },
+    {
+      "id": 4,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "为什么Transformer需要位置编码(Positional Encoding)？",
+      "options": [
+        "A. 增加模型容量",
+        "B. Self-Attention本身不包含位置信息",
+        "C. 防止过拟合",
+        "D. 加速训练"
+      ],
+      "correct": 1,
+      "explanation": "Self-Attention计算时对输入顺序是不敏感的（置换不变性），即[A,B,C]和[C,B,A]会得到相同的结果。但序列的顺序信息非常重要（如\"猫吃鱼\"和\"鱼吃猫\"意思完全不同），因此需要通过位置编码将位置信息注入到模型中。"
+    },
+    {
+      "id": 5,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Multi-Head Attention中，原始论文使用了多少个attention头？",
+      "options": [
+        "A. 4个",
+        "B. 8个",
+        "C. 16个",
+        "D. 32个"
+      ],
+      "correct": 1,
+      "explanation": "原始Transformer使用8个attention头。多头机制将d_model维度的特征分成h个头，每个头的维度是d_k=d_model/h。多个头可以学习不同的表示子空间，捕捉不同类型的依赖关系，类似于CNN中的多个卷积核。"
+    },
+    {
+      "id": 6,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Scaled Dot-Product Attention中，为什么要除以√d_k进行缩放？",
+      "options": [
+        "A. 加快计算速度",
+        "B. 防止点积值过大导致softmax梯度消失",
+        "C. 减少内存占用",
+        "D. 增加模型非线性"
+      ],
+      "correct": 1,
+      "explanation": "当d_k较大时，Q和K的点积值会变得很大，导致softmax函数进入饱和区，梯度变得非常小（梯度消失）。除以√d_k可以将方差控制在1左右，使得softmax的输入保持在合理范围内，梯度更健康，训练更稳定。"
+    },
+    {
+      "id": 7,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Feed-Forward Network (FFN)的隐藏层维度通常是输入维度的多少倍？",
+      "options": [
+        "A. 1倍",
+        "B. 2倍",
+        "C. 4倍",
+        "D. 8倍"
+      ],
+      "correct": 2,
+      "explanation": "FFN的隐藏层维度通常是d_model的4倍。例如d_model=512时，FFN的隐藏层是2048。这个\"瓶颈-扩展-瓶颈\"的结构提供了更大的表示空间，使模型能学习更复杂的变换。FFN的参数量通常占Transformer总参数的2/3左右。"
+    },
+    {
+      "id": 8,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Decoder中的Masked Self-Attention的作用是什么？",
+      "options": [
+        "A. 过滤无关信息",
+        "B. 防止看到未来的信息，确保自回归生成",
+        "C. 减少计算量",
+        "D. 增强模型泛化能力"
+      ],
+      "correct": 1,
+      "explanation": "Decoder使用Masked Self-Attention确保在预测位置i时，只能看到位置i及之前的信息，不能看到未来（位置i+1之后）的信息。这对于自回归生成至关重要，否则模型在训练时就能\"作弊\"看到答案，测试时无法正确生成。"
+    },
+    {
+      "id": 9,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "BERT和GPT最主要的架构区别是什么？",
+      "options": [
+        "A. BERT使用CNN，GPT使用RNN",
+        "B. BERT使用Encoder，GPT使用Decoder",
+        "C. BERT是判别式模型，GPT是生成式模型",
+        "D. BERT是单向的，GPT是双向的"
+      ],
+      "correct": 1,
+      "explanation": "BERT使用Transformer的Encoder部分，可以双向看到上下文，适合理解任务（分类、问答等）。GPT使用Decoder部分，只能看到之前的token，适合生成任务。BERT通过MLM进行预训练，GPT通过自回归语言模型进行预训练。选项C也对但不是架构区别。"
+    },
+    {
+      "id": 10,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "在Transformer中，残差连接(Residual Connection)的主要作用是什么？",
+      "options": [
+        "A. 增加模型深度",
+        "B. 缓解梯度消失，使深层网络更容易训练",
+        "C. 减少参数量",
+        "D. 提高推理速度"
+      ],
+      "correct": 1,
+      "explanation": "残差连接通过x + Sublayer(x)的形式，为梯度提供了一条直接的反向传播路径。这使得即使网络很深（如BERT的24层），梯度也能有效地流回浅层，避免梯度消失问题。残差连接是训练深层Transformer的关键技术。"
+    },
+    {
+      "id": 11,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Dropout在Transformer中的主要作用是什么？",
+      "options": [
+        "A. 加速训练",
+        "B. 防止过拟合，提高模型泛化能力",
+        "C. 减少内存占用",
+        "D. 提高模型精度"
+      ],
+      "correct": 1,
+      "explanation": "Dropout通过在训练时随机丢弃一部分神经元（将其输出置为0），迫使网络不能过度依赖某些特定的神经元，从而提高模型的泛化能力，防止过拟合。在Transformer中，Dropout通常应用在：1) 注意力权重上（对softmax后的权重进行dropout）；2) 残差连接之前；3) FFN的激活函数之后。典型的dropout率为0.1。"
+    },
+    {
+      "id": 12,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Dropout是如何操作的？",
+      "options": [
+        "A. 随机删除一些神经元",
+        "B. 训练时以概率p将神经元输出置为0，并缩放剩余值；测试时不使用dropout",
+        "C. 永久删除一些参数",
+        "D. 随机改变权重的值"
+      ],
+      "correct": 1,
+      "explanation": "Dropout的具体操作：\n\n**训练时**：\n```python\n# 假设dropout_rate=0.1\nmask = torch.rand(x.shape) > 0.1  # 90%概率保留\nx = x * mask / (1 - 0.1)  # 乘以mask并缩放\n```\n以概率p丢弃神经元（置0），保留的神经元输出需要除以(1-p)进行缩放，保证期望值不变。\n\n**测试时**：\n不使用dropout，所有神经元都参与计算，使用完整网络进行推理。\n\n**为什么要缩放**：\n训练时只有(1-p)的神经元活跃，为了保持期望值一致，需要将输出放大1/(1-p)倍。这样训练和测试时的期望输出保持一致。"
+    },
+    {
+      "id": 13,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "超参数和参数的主要区别是什么？",
+      "options": [
+        "A. 超参数需要手动设置，参数通过训练学习得到",
+        "B. 超参数是可学习的，参数是固定的",
+        "C. 它们没有区别",
+        "D. 超参数比参数更重要"
+      ],
+      "correct": 0,
+      "explanation": "**参数（Parameters）**：\n• 通过训练自动学习得到\n• 例如：权重矩阵W、偏置b\n• 使用梯度下降优化\n• 模型的核心组成部分\n\n**超参数（Hyperparameters）**：\n• 训练前人工设定\n• 不通过梯度下降学习\n• 需要手动调优或使用超参数搜索\n• 控制模型结构和训练过程\n\n**类比**：\n参数就像学生在学习中获得的知识，超参数就像学习方法和环境（学习时间、学习速率等）。"
+    },
+    {
+      "id": 14,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Transformer中的超参数包括以下哪些？",
+      "options": [
+        "A. 学习率、层数、注意力头数、d_model",
+        "B. W_Q、W_K、W_V矩阵",
+        "C. 词嵌入向量",
+        "D. 注意力权重"
+      ],
+      "correct": 0,
+      "explanation": "**Transformer的超参数**（需要手动设置）：\n• **学习率**：控制参数更新步长\n• **层数**：Encoder/Decoder的层数（如6层）\n• **注意力头数**：Multi-Head Attention的头数（如8）\n• **d_model**：模型维度（如512）\n• **d_ff**：FFN的隐藏层维度（如2048）\n• **dropout率**：防止过拟合（如0.1）\n• **batch size**：每批训练样本数\n• **warmup steps**：学习率预热步数\n• **max_length**：最大序列长度\n\n**Transformer的参数**（通过训练学习）：\n• **W_Q, W_K, W_V, W_O**：注意力机制的投影矩阵\n• **FFN的权重和偏置**\n• **词嵌入矩阵**\n• **位置编码**（如果是可学习的）\n• **LayerNorm的缩放和偏移参数**\n\n选项B、C、D都是可学习的参数，不是超参数。"
+    },
+    {
+      "id": 15,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Scaled Dot-Product Attention的完整计算公式是什么？",
+      "options": [
+        "A. Attention(Q,K,V) = softmax(QK^T)V",
+        "B. Attention(Q,K,V) = softmax(QK^T / √d_k)V",
+        "C. Attention(Q,K,V) = QK^TV / √d_k",
+        "D. Attention(Q,K,V) = softmax(Q+K)V"
+      ],
+      "correct": 1,
+      "explanation": "**Scaled Dot-Product Attention完整公式**：\n\n```\nAttention(Q, K, V) = softmax(QK^T / √d_k) V\n```\n\n**公式详解**：\n\n**步骤1**：计算注意力分数\n```\nscores = QK^T\n```\n• Q的形状：(batch, seq_len, d_k)\n• K^T的形状：(batch, d_k, seq_len)\n• scores形状：(batch, seq_len, seq_len)\n\n**步骤2**：缩放\n```\nscaled_scores = scores / √d_k\n```\n• 防止点积过大导致梯度消失\n• d_k是K的维度\n\n**步骤3**：Softmax归一化\n```\nattn_weights = softmax(scaled_scores)\n```\n• 转换为概率分布，每行和为1\n• 表示每个query对各个key的注意力分配\n\n**步骤4**：加权求和\n```\noutput = attn_weights × V\n```\n• 用注意力权重对Value进行加权\n• 得到最终的注意力输出\n\n**为什么除以√d_k**：\n当d_k很大时，点积的方差会变大，导致softmax进入饱和区，梯度接近0。除以√d_k可以控制方差在1左右，保持训练稳定。"
+    }
+  ]
+}

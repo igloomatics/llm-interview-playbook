@@ -1,0 +1,36 @@
+name: Validate content
+
+# Runs on every PR / push that touches the content or its schema.
+# Fails the check if any deck breaks the schema or reuses an id —
+# so a contributor's PR is auto-screened before a human reviews it.
+on:
+  pull_request:
+    paths:
+      - 'content/**'
+      - 'schema/**'
+      - 'scripts/**'
+  push:
+    branches: [master, main]
+    paths:
+      - 'content/**'
+      - 'schema/**'
+      - 'scripts/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate decks (schema + unique ids)
+        run: node scripts/validate.mjs
+      - name: Check manifest is up to date
+        run: |
+          node scripts/build-manifest.mjs
+          if ! git diff --quiet content/manifest.json; then
+            echo "::error::content/manifest.json is stale. Run 'node scripts/build-manifest.mjs' and commit the result."
+            git diff content/manifest.json
+            exit 1
+          fi

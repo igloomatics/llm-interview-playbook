@@ -1,0 +1,142 @@
+{
+  "slug": "deep-learning-basics",
+  "label": "深度学习基础",
+  "category": "前置理论",
+  "order": 200,
+  "questions": [
+    {
+      "id": 162,
+      "type": "简答",
+      "difficulty": "medium",
+      "question": "LN（Layer Normalization）和BN（Batch Normalization）的原理和区别是什么？",
+      "answer": "BN在batch维度归一化，依赖batch统计量；LN在特征维度归一化，每个样本独立。BN适合CNN（大batch），LN适合RNN/Transformer（小batch、变长序列）",
+      "explanation": "**核心区别**：\n\n**Batch Norm**：\n```python\n# 对每个特征，在batch维度计算均值方差\nμ = mean(x, axis=0)  # 跨样本\nσ² = var(x, axis=0)\ny = (x - μ) / √(σ² + ε)\n```\n- 形状：(B, C, H, W) → 在B维度归一化\n- 问题：依赖batch size，推理需要统计量\n\n**Layer Norm**：\n```python\n# 对每个样本，在特征维度计算均值方差\nμ = mean(x, axis=-1)  # 跨特征\nσ² = var(x, axis=-1)\ny = (x - μ) / √(σ² + ε)\n```\n- 形状：(B, L, D) → 在D维度归一化\n- 优点：独立于batch，适合序列\n\n**应用场景**：\n- BN: CNN、大batch训练\n- LN: Transformer、RNN、小batch\n\n**可学习参数**：\n两者都有γ（scale）和β（shift）:\n```\noutput = γ * y + β\n```"
+    },
+    {
+      "id": 163,
+      "type": "简答",
+      "difficulty": "medium",
+      "question": "交叉熵损失的数学推导过程是什么？为什么分类任务要用交叉熵而不是MSE？",
+      "answer": "交叉熵来自最大似然估计：max P(y|x) = max Πp_i^{y_i} → min -Σy_i*log(p_i)。相比MSE，交叉熵对概率预测梯度更合理，避免sigmoid/softmax饱和时梯度消失",
+      "explanation": "**推导过程**：\n\n**1. 从极大似然出发**：\n假设模型输出概率p_i，真实标签y_i（one-hot）\n```\n似然函数：L = Πp_i^{y_i}\n对数似然：log L = Σy_i * log(p_i)\n最大化log L = 最小化 -Σy_i * log(p_i)\n```\n\n**2. 二分类交叉熵**：\n```\nLoss = -[y*log(p) + (1-y)*log(1-p)]\n```\n\n**3. 多分类交叉熵**：\n```\nLoss = -Σy_i * log(p_i)\n```\n其中p_i = softmax(z_i) = e^{z_i} / Σe^{z_j}\n\n**为什么不用MSE？**\n\n对于sigmoid输出σ(z)：\n- **MSE梯度**：∂L/∂z = (σ(z)-y) * σ'(z)\n  - 当z很大/很小时，σ'(z)≈0，梯度消失！\n  \n- **交叉熵梯度**：∂L/∂z = σ(z) - y\n  - 梯度与误差成正比，不受σ'(z)影响\n  - 训练更快更稳定\n\n**直观理解**：\n交叉熵衡量两个概率分布的差异，天然适合概率预测任务。"
+    },
+    {
+      "id": 164,
+      "type": "代码默写",
+      "difficulty": "medium",
+      "question": "手写交叉熵损失函数（支持二分类和多分类）",
+      "code": "# 二分类交叉熵 (Binary Cross-Entropy)\n# 公式: Loss = -[y*log(p) + (1-y)*log(1-p)]\ndef binary_cross_entropy(y_true, y_pred, epsilon=1e-7):\n    # clip防止log(0)导致NaN\n    y_pred = np.clip(y_pred, epsilon, 1 - epsilon)\n    \n    # 在下方补全BCE损失计算\n    # 提示1: y_true * np.log(y_pred) 计算正例的交叉熵\n    # 提示2: (1 - y_true) * np.log(1 - y_pred) 计算负例的交叉熵\n    # 提示3: 别忘记加负号和np.mean()\n    return [blank]\n\n# 多分类交叉熵 (Categorical Cross-Entropy)\n# 公式: Loss = -Σy_i * log(p_i)\ndef categorical_cross_entropy(y_true, y_pred, epsilon=1e-7):\n    # clip防止log(0)导致NaN\n    y_pred = np.clip(y_pred, epsilon, 1 - epsilon)\n    \n    # 在下方补全CCE损失计算\n    # 提示1: y_true * np.log(y_pred) 计算每个类别的交叉熵\n    # 提示2: np.sum(..., axis=1) 在类别维度求和\n    # 提示3: np.mean() 对所有样本取平均，别忘记加负号\n    return [blank]",
+      "answers": [
+        "-np.mean(y_true * np.log(y_pred) + (1 - y_true) * np.log(1 - y_pred))",
+        "-np.mean(np.sum(y_true * np.log(y_pred), axis=1))"
+      ],
+      "acceptedAnswers": [
+        [
+          "-np.mean(y_true * np.log(y_pred) + (1 - y_true) * np.log(1 - y_pred))",
+          "-(y_true * np.log(y_pred) + (1 - y_true) * np.log(1 - y_pred)).mean()",
+          "-((y_true * np.log(y_pred)) + ((1 - y_true) * np.log(1 - y_pred))).mean()"
+        ],
+        [
+          "-np.mean(np.sum(y_true * np.log(y_pred), axis=1))",
+          "-np.mean((y_true * np.log(y_pred)).sum(axis=1))",
+          "-(y_true * np.log(y_pred)).sum(1).mean()",
+          "-np.sum(y_true * np.log(y_pred), axis=1).mean()"
+        ]
+      ],
+      "fullCode": "# 完整参考代码\ndef binary_cross_entropy(y_true, y_pred, epsilon=1e-7):\n    y_pred = np.clip(y_pred, epsilon, 1 - epsilon)\n    return -np.mean(y_true * np.log(y_pred) + (1 - y_true) * np.log(1 - y_pred))\n\ndef categorical_cross_entropy(y_true, y_pred, epsilon=1e-7):\n    y_pred = np.clip(y_pred, epsilon, 1 - epsilon)\n    return -np.mean(np.sum(y_true * np.log(y_pred), axis=1))",
+      "explanation": "**代码要点**：\n\n**1. Clip防止log(0)**：\n```python\ny_pred = np.clip(y_pred, epsilon, 1-epsilon)\n```\n防止数值不稳定\n\n**2. 二分类BCE**：\n```python\n-[y*log(p) + (1-y)*log(1-p)]\n```\n当y=1时只计算log(p)，当y=0时只计算log(1-p)\n\n**3. 多分类CCE**：\n```python\n-Σy_i * log(p_i)\n```\ny_true是one-hot向量，所以只有正确类别的log(p)被保留\n\n**PyTorch实现**：\n```python\nimport torch.nn.functional as F\n\n# 二分类\nloss = F.binary_cross_entropy(pred, target)\n\n# 多分类（自动包含softmax）\nloss = F.cross_entropy(logits, target)\n```\n\n**注意**：\n- PyTorch的cross_entropy接收logits（未softmax）\n- 自动应用log_softmax，数值更稳定\n- 等价于：F.nll_loss(F.log_softmax(logits), target)"
+    },
+    {
+      "id": 165,
+      "type": "代码默写",
+      "difficulty": "easy",
+      "question": "手写sigmoid函数及其导数",
+      "code": "# Sigmoid激活函数\n# 公式: σ(x) = 1 / (1 + e^(-x))\n# 输出范围: (0, 1)\ndef sigmoid(x):\n    # 在下方补全sigmoid函数实现\n    # 提示: 分子是1，分母是1 + np.exp(-x)\n    return [blank]\n\n# Sigmoid导数\n# 公式: σ'(x) = σ(x) * (1 - σ(x))\ndef sigmoid_derivative(x):\n    # 先计算sigmoid值\n    s = sigmoid(x)\n    \n    # 在下方补全sigmoid导数实现\n    # 提示: 导数公式是 s * (1 - s)，记住这是向量化运算\n    return [blank]",
+      "answers": [
+        "1 / (1 + np.exp(-x))",
+        "s * (1 - s)"
+      ],
+      "acceptedAnswers": [
+        [
+          "1 / (1 + np.exp(-x))",
+          "1/(1+np.exp(-x))",
+          "1.0 / (1.0 + np.exp(-x))",
+          "1/(1 + np.exp(-x))"
+        ],
+        [
+          "s * (1 - s)",
+          "s*(1-s)",
+          "s * (1.0 - s)",
+          "s*(1 - s)"
+        ]
+      ],
+      "fullCode": "# 完整参考代码\ndef sigmoid(x):\n    return 1 / (1 + np.exp(-x))\n\ndef sigmoid_derivative(x):\n    s = sigmoid(x)\n    return s * (1 - s)\n\n# 使用示例\nx = np.array([-2, -1, 0, 1, 2])\ny = sigmoid(x)\ndy = sigmoid_derivative(x)\nprint(f\"输入: {x}\")\nprint(f\"Sigmoid输出: {y}\")\nprint(f\"导数: {dy}\")",
+      "explanation": "**Sigmoid函数详解**：\n\n**定义**：\n```\nσ(x) = 1 / (1 + e^(-x))\n```\n\n**关键性质**：\n1. **输出范围**：(0, 1)，可解释为概率\n2. **单调递增**：x越大，输出越接近1\n3. **对称性**：σ(0) = 0.5，σ(-x) = 1 - σ(x)\n4. **饱和性**：|x|很大时，梯度接近0\n\n**导数推导**：\n```\nσ'(x) = σ(x) * (1 - σ(x))\n```\n\n完整推导：\n```\nσ(x) = (1 + e^(-x))^(-1)\nσ'(x) = -(1 + e^(-x))^(-2) * (-e^(-x))\n      = e^(-x) / (1 + e^(-x))²\n      = [1/(1+e^(-x))] * [e^(-x)/(1+e^(-x))]\n      = σ(x) * (1 - σ(x))\n```\n\n**为什么现在少用？**\n- ❌ **梯度消失**：|x|很大时，σ'(x)≈0\n- ❌ **输出非零中心**：影响优化效率\n- ❌ **exp计算慢**\n\n**现代替代**：\n- ReLU：f(x) = max(0, x)\n- Leaky ReLU：f(x) = max(0.01x, x)\n- GELU（用于Transformer）"
+    },
+    {
+      "id": 166,
+      "type": "简答",
+      "difficulty": "medium",
+      "question": "ReLU为什么能缓解梯度消失？它有什么缺点？",
+      "answer": "ReLU在x>0时梯度恒为1，不会像sigmoid/tanh那样梯度趋近0。缺点是\"神经元死亡\"：x<0时梯度为0，一旦权重更新使得神经元输出<0，就永远无法恢复",
+      "explanation": "**ReLU优势**：\n\n**1. 缓解梯度消失**：\n```python\nReLU(x) = max(0, x)\nReLU'(x) = 1 if x>0 else 0\n```\n- x>0时梯度为1，不衰减！\n- 相比sigmoid/tanh（梯度<1），能传递更远\n\n**2. 稀疏激活**：\n- 约50%神经元输出0\n- 网络更轻量，泛化更好\n\n**3. 计算简单**：\n- 不需要exp，速度快6倍\n\n**ReLU缺点**：\n\n**1. 神经元死亡（Dying ReLU）**：\n```\n如果 w*x + b < 0:\n    输出=0 → 梯度=0 → 权重不更新 → 永久死亡\n```\n\n**2. 输出非零中心**：\n- 只有正值，影响梯度方向\n\n**改进版本**：\n\n**Leaky ReLU**：\n```python\nLeaky ReLU(x) = max(0.01x, x)\n```\nx<0时保留小梯度\n\n**PReLU**：\n```python\nPReLU(x) = max(αx, x)  # α可学习\n```\n\n**ELU**：\n```python\nELU(x) = x if x>0 else α(e^x - 1)\n```\n负值平滑，均值接近0\n\n**现代选择**：\n- 卷积网络：ReLU或其变体\n- Transformer：GELU（GPT）或Swish"
+    },
+    {
+      "id": 167,
+      "type": "简答",
+      "difficulty": "medium",
+      "question": "Adam优化器的原理是什么？为什么它比SGD好？",
+      "answer": "Adam = Momentum + RMSprop：维护梯度的一阶矩（动量）和二阶矩（平方），自适应调整每个参数的学习率。比SGD收敛快、对学习率不敏感、适合稀疏梯度",
+      "explanation": "**Adam原理**（Adaptive Moment Estimation）：\n\n**核心思想**：\n结合Momentum（一阶矩）和RMSprop（二阶矩）的优点\n\n**算法步骤**：\n```python\n# 超参数\nα = 0.001      # 学习率\nβ₁ = 0.9       # 一阶矩衰减\nβ₂ = 0.999     # 二阶矩衰减\nε = 1e-8       # 数值稳定项\n\n# 初始化\nm = 0  # 一阶矩（梯度均值）\nv = 0  # 二阶矩（梯度平方均值）\nt = 0  # 时间步\n\n# 每次迭代\nt += 1\ng = compute_gradient()\n\n# 更新矩估计\nm = β₁*m + (1-β₁)*g        # 动量\nv = β₂*v + (1-β₂)*g²       # 自适应学习率\n\n# 偏差修正（重要！）\nm_hat = m / (1 - β₁^t)\nv_hat = v / (1 - β₂^t)\n\n# 参数更新\nθ = θ - α * m_hat / (√v_hat + ε)\n```\n\n**为什么比SGD好？**\n\n**1. 自适应学习率**：\n- 不同参数不同学习率\n- 频繁更新的参数→小学习率\n- 稀疏更新的参数→大学习率\n\n**2. 动量加速**：\n- 积累历史梯度方向\n- 减少震荡，加速收敛\n\n**3. 鲁棒性强**：\n- 对学习率选择不敏感\n- 适合非平稳目标\n- 适合稀疏梯度（NLP）\n\n**变体**：\n- **AdamW**: 解耦weight decay\n- **RAdam**: 修正早期偏差\n- **AdaBound**: 学习率有界\n\n**何时用SGD？**\n- 小数据集\n- 需要更好泛化（Adam容易过拟合）\n- CV任务（ResNet论文用SGD+Momentum）"
+    },
+    {
+      "id": 168,
+      "type": "简答",
+      "difficulty": "medium",
+      "question": "什么是KL散度（KL Divergence）？它在深度学习中有哪些应用？",
+      "answer": "KL散度衡量两个概率分布的差异：KL(P||Q) = Σp(x)*log(p(x)/q(x))，非对称、非负。应用：VAE的损失函数、知识蒸馏、强化学习的策略优化等",
+      "explanation": "**KL散度定义**：\n\n```\nKL(P||Q) = Σ p(x) * log(p(x) / q(x))\n         = Σ p(x) * [log p(x) - log q(x)]\n         = H(P, Q) - H(P)\n```\n\n其中：\n- H(P, Q)：交叉熵\n- H(P)：熵\n\n**性质**：\n1. **非对称**：KL(P||Q) ≠ KL(Q||P)\n2. **非负**：KL(P||Q) ≥ 0，当且仅当P=Q时等于0\n3. **不满足三角不等式**：不是真正的\"距离\"\n\n**直观理解**：\n- 用分布Q来近似P时损失的信息量\n- Q偏离P越多，KL散度越大\n\n**深度学习应用**：\n\n**1. VAE损失函数**：\n```python\nLoss = Reconstruction_Loss + β * KL(q(z|x) || p(z))\n```\n让编码器输出接近先验分布N(0,1)\n\n**2. 知识蒸馏**：\n```python\nLoss = CE(y, student) + α * KL(teacher || student)\n```\n学生网络学习教师网络的软标签\n\n**3. 强化学习（PPO）**：\n```python\nKL(π_old || π_new) < δ  # 限制策略更新幅度\n```\n\n**4. 生成模型**：\n- GAN判别器\n- 扩散模型的去噪过程\n\n**PyTorch实现**：\n```python\nimport torch.nn.functional as F\n\nkl_div = F.kl_div(\n    F.log_softmax(q_logits, dim=-1),\n    F.softmax(p_logits, dim=-1),\n    reduction='batchmean'\n)\n```\n\n**注意**：\nPyTorch的kl_div第一个参数需要log概率！"
+    },
+    {
+      "id": 169,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "Softmax函数的作用是什么？",
+      "options": [
+        "A. 激活函数，引入非线性",
+        "B. 将logits转换为概率分布（和为1）",
+        "C. 归一化特征",
+        "D. 防止过拟合"
+      ],
+      "correct": 1,
+      "explanation": "**Softmax函数**：\n\n**数学定义**：\n```\nSoftmax(z_i) = e^{z_i} / Σ_j e^{z_j}\n```\n\n**作用**：\n将任意实数向量转换为概率分布：\n- 输出范围：[0, 1]\n- 所有输出之和 = 1\n- 可解释为类别概率\n\n**为什么叫Softmax？**\n是\"soft\"版本的argmax：\n- argmax：[2, 1, 3] → [0, 0, 1]\n- softmax：[2, 1, 3] → [0.24, 0.09, 0.67]\n\n**代码实现**：\n```python\ndef softmax(x):\n    # 数值稳定版本\n    exp_x = np.exp(x - np.max(x, axis=-1, keepdims=True))\n    return exp_x / np.sum(exp_x, axis=-1, keepdims=True)\n```\n\n**为什么要减max？**\n```python\n# 不稳定：e^{1000}会溢出\ne^{1000} / (e^{1000} + e^{999})\n\n# 稳定：\ne^{1000-1000} / (e^{1000-1000} + e^{999-1000})\n= 1 / (1 + e^{-1})\n```\n\n**配合交叉熵**：\n```python\n# PyTorch自动包含softmax\nloss = F.cross_entropy(logits, target)\n# 等价于\nloss = F.nll_loss(F.log_softmax(logits), target)\n```\n\n**温度参数**：\n```python\nSoftmax(z/T)  # T越大→分布越平滑\n```\n用于知识蒸馏"
+    },
+    {
+      "id": 170,
+      "type": "多选",
+      "difficulty": "medium",
+      "question": "梯度消失和梯度爆炸的缓解方法有哪些？（多选）",
+      "options": [
+        "A. 使用ReLU等激活函数",
+        "B. 残差连接（ResNet）",
+        "C. 梯度裁剪（Gradient Clipping）",
+        "D. Batch Normalization"
+      ],
+      "correct": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "**全部正确！这些都是有效方法**\n\n**梯度消失问题**：\n- 深层网络中，梯度反向传播时逐层相乘\n- 若每层梯度<1，多层相乘→梯度≈0\n- 导致浅层网络无法学习\n\n**梯度爆炸问题**：\n- 若每层梯度>1，多层相乘→梯度→∞\n- 权重更新过大，训练不稳定\n\n**解决方案**：\n\n**A. ReLU激活函数** ✅\n```python\n# sigmoid梯度最大0.25\nσ'(x) ≤ 0.25\n\n# ReLU梯度为1\nReLU'(x) = 1 (if x>0)\n```\n不衰减，缓解梯度消失\n\n**B. 残差连接（ResNet）** ✅\n```python\ny = F(x) + x  # 跳跃连接\n```\n- 梯度有直接通路：∂L/∂x包含恒等项\n- 允许训练几百层网络\n\n**C. 梯度裁剪** ✅\n```python\n# 限制梯度范数\nif ||g|| > threshold:\n    g = g * threshold / ||g||\n```\n防止爆炸，常用于RNN\n\n**D. Batch Normalization** ✅\n```python\nx_norm = (x - μ) / σ\n```\n- 控制每层输入分布\n- 梯度更稳定\n- 允许更大学习率\n\n**其他方法**：\n- Layer Normalization（Transformer）\n- 权重初始化（Xavier、He初始化）\n- 学习率预热（Warmup）\n- LSTM/GRU门控机制\n- Gradient Checkpointing（节省内存）"
+    },
+    {
+      "id": 171,
+      "type": "简答",
+      "difficulty": "medium",
+      "question": "什么是Dropout？它是如何防止过拟合的？训练和推理时有什么区别？",
+      "answer": "Dropout训练时随机丢弃p比例的神经元（输出置0），迫使网络学习鲁棒特征。推理时保留所有神经元，输出乘以(1-p)保持期望一致。本质是模型集成",
+      "explanation": "**Dropout原理**：\n\n**训练阶段**：\n```python\ndef dropout_train(x, p=0.5):\n    mask = (np.random.rand(*x.shape) > p) / (1-p)\n    return x * mask\n```\n- 每个神经元以概率p被丢弃\n- 除以(1-p)保持期望不变（inverted dropout）\n\n**推理阶段**：\n```python\ndef dropout_test(x):\n    return x  # 不丢弃，直接使用\n```\n- 使用所有神经元\n- 因为训练时已经缩放，推理时不需要调整\n\n**为什么防止过拟合？**\n\n**1. 模型集成**：\n- 每次训练相当于训练不同子网络\n- n个神经元→2^n个可能的网络\n- 推理时相当于集成这些网络\n\n**2. 减少神经元共适应**：\n- 神经元不能依赖特定其他神经元\n- 必须学习更鲁棒的特征\n\n**3. 稀疏激活**：\n- 类似L1正则化效果\n- 鼓励特征独立性\n\n**PyTorch实现**：\n```python\nimport torch.nn as nn\n\nclass Net(nn.Module):\n    def __init__(self):\n        super().__init__()\n        self.dropout = nn.Dropout(p=0.5)\n    \n    def forward(self, x):\n        return self.dropout(x)\n\n# 自动处理train/eval模式\nmodel.train()  # Dropout生效\nmodel.eval()   # Dropout关闭\n```\n\n**使用建议**：\n- 全连接层：p=0.5（常用）\n- 卷积层：p=0.1-0.2（CNN对dropout不敏感）\n- 循环层：Variational Dropout\n- Transformer：通常在attention/FFN后使用\n\n**现代替代**：\n- DropConnect：丢弃权重而非激活\n- DropBlock：丢弃连续区域（CNN）\n- Stochastic Depth：丢弃整层（ResNet）"
+    }
+  ]
+}

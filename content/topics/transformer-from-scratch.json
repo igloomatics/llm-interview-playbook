@@ -1,0 +1,345 @@
+{
+  "slug": "transformer-from-scratch",
+  "label": "手撕Transformer",
+  "category": "NLP",
+  "order": 300,
+  "intro": {
+    "title": "手撕Transformer",
+    "subtitle": "从零实现完整的Transformer",
+    "description": "通过代码实践深入理解Transformer的每个组件，从零开始构建一个完整的Transformer模型。\n\n**实现内容：**\n- **位置编码**：实现正弦余弦位置编码\n- **多头注意力**：从头实现scaled dot-product attention\n- **前馈网络**：Position-wise FFN的实现\n- **Encoder和Decoder层**：组装完整模块\n- **完整模型**：端到端的Transformer实现\n\n**学习收获：**\n- 深入理解每个组件的工作原理\n- 掌握PyTorch实现技巧\n- 理解模型训练的细节",
+    "image": "Transformer.png"
+  },
+  "questions": [
+    {
+      "id": 101,
+      "type": "代码",
+      "difficulty": "medium",
+      "order": 1,
+      "question": "【Step 1/14】导入必要的库：",
+      "code": "# 导入库\nimport [blank]  # 核心张量库\nimport torch.nn as [blank]  # 神经网络层\nimport torch.nn.functional as [blank]  # 激活函数\nimport [blank]  # 数学运算\nimport [blank] as np  # 数组处理",
+      "answers": [
+        "torch",
+        "nn",
+        "F",
+        "math",
+        "numpy"
+      ],
+      "acceptedAnswers": [
+        [
+          "torch"
+        ],
+        [
+          "nn"
+        ],
+        [
+          "F"
+        ],
+        [
+          "math"
+        ],
+        [
+          "numpy",
+          "np"
+        ]
+      ],
+      "explanation": "构建Transformer需要: torch(核心), nn(层), F(函数), math(数学), numpy(数组)"
+    },
+    {
+      "id": 102,
+      "type": "提示",
+      "difficulty": "medium",
+      "order": 2,
+      "question": "【Step 2/14】Transformer代码架构说明",
+      "content": "**📋 构建顺序：**\n\n**基础层**\n1. TokenEmbedding - 词嵌入\n2. PositionalEncoding - 位置编码\n\n**注意力**\n3. ScaledDotProductAttention - 点积注意力\n4. MultiHeadAttention - 多头注意力\n\n**前馈网络**\n5. PositionwiseFeedForward - FFN\n\n**编码/解码层**\n6. EncoderLayer - 编码器层\n7. DecoderLayer - 解码器层\n\n**完整模型**\n8. Encoder - 编码器\n9. Decoder - 解码器\n10. Transformer - 完整模型\n\n接下来逐步实现！",
+      "explanation": ""
+    },
+    {
+      "id": 103,
+      "type": "代码",
+      "difficulty": "medium",
+      "order": 3,
+      "question": "【Step 3/14】Token Embedding - 将token ID转为向量：",
+      "code": "class TokenEmbedding(nn.Module):\n    \"\"\"Token嵌入层: vocab_size个token → d_model维向量\"\"\"\n    def __init__(self, vocab_size, d_model):\n        super().__init__()\n        self.embedding = nn.[blank](vocab_size, d_model)\n        self.d_model = d_model\n    \n    def forward(self, x):\n        # 乘sqrt(d_model)使嵌入和位置编码量级相近\n        return self.embedding(x) * [blank]",
+      "answers": [
+        "Embedding",
+        "math.sqrt(self.d_model)"
+      ],
+      "acceptedAnswers": [
+        [
+          "Embedding",
+          "embedding"
+        ],
+        [
+          "math.sqrt(self.d_model)",
+          "math.sqrt(d_model)",
+          "self.d_model ** 0.5"
+        ]
+      ],
+      "explanation": "**Token Embedding**: nn.Embedding将离散ID映射为连续向量。乘√d_model是为了缩放，避免位置编码影响被淹没。"
+    },
+    {
+      "id": 104,
+      "type": "代码",
+      "difficulty": "medium",
+      "order": 4,
+      "question": "【Step 4/14】位置编码(正弦编码) - 注入位置信息：",
+      "code": "class PositionalEncoding(nn.Module):\n    \"\"\"位置编码: 用sin/cos为序列添加位置信息\"\"\"\n    def __init__(self, d_model, max_len=5000):\n        super().__init__()\n        pe = torch.zeros(max_len, d_model) # 初始化位置编码矩阵pe, 形状为 (max_len, d_model)\n        position = torch.arange(0, max_len).unsqueeze(1).float() # position形状: (max_len, 1)\n        div_term = torch.exp(torch.arange(0, d_model, 2).float() * \n                            -(math.log(10000.0) / d_model))\n        \n        # 偶数维用sin, 奇数维用cos\n        pe[:, 0::2] = torch.[blank](position * div_term)\n        pe[:, 1::2] = torch.[blank](position * div_term)\n        pe = pe.unsqueeze(0) # 添加批次维度，pe形状变为 (1, max_len, d_model)\n        self.register_[blank]('pe', pe) # 禁用反向传播更新\n    \n    def forward(self, x):\n        return [blank] + self.pe[:, :x.size(1), :] # 保留原来的语义再添加位置信息",
+      "answers": [
+        "sin",
+        "cos",
+        "buffer",
+        "x"
+      ],
+      "acceptedAnswers": [
+        [
+          "sin"
+        ],
+        [
+          "cos"
+        ],
+        [
+          "buffer"
+        ],
+        [
+          "x"
+        ]
+      ],
+      "explanation": "**位置编码**: Self-Attention对位置不敏感,需显式添加。公式: PE(pos,2i)=sin(...), PE(pos,2i+1)=cos(...)"
+    },
+    {
+      "id": 105,
+      "type": "代码",
+      "difficulty": "medium",
+      "order": 5,
+      "question": "【Step 5/14】Scaled Dot-Product Attention核心：",
+      "code": "class ScaledDotProductAttention(nn.Module):\n    \"\"\"缩放点积注意力: Attention(Q,K,V) = softmax(QK^T/√d_k)V\"\"\"\n    def __init__(self, dropout=0.1):\n        super().__init__()\n        self.dropout = nn.Dropout(dropout)\n    \n    def forward(self, Q, K, V, mask=None):\n        d_k = Q.size(-1)\n        # QK^T / √d_k\n        # 转置K的后2维: (batch, num_heads, seq_len_k, d_k)-> (batch, num_heads, d_k, seq_len_k)\n        scores = torch.matmul(Q, K.[blank](-2, -1)) / math.sqrt(d_k) \n        \n        # 应用mask\n        if mask is not None:\n            scores = scores.masked_fill(mask == 0, [blank]) # 将mask中值为0的位置用负无穷填充\n        \n        # softmax归一化\n        # 提示：scores的形状: (batch, num_heads, seq_len_q, seq_len_k)\n        attn_weights = F.[blank](scores, dim=[blank]) # 在seq_len_k维度上做softmax\n        attn_weights = self.dropout(attn_weights)\n        \n        # 加权求和\n        output = torch.matmul(attn_weights, V)\n        return output, attn_weights",
+      "answers": [
+        "transpose",
+        "-1e9",
+        "softmax",
+        "-1"
+      ],
+      "acceptedAnswers": [
+        [
+          "transpose",
+          "permute"
+        ],
+        [
+          "-1e9",
+          "-1e10",
+          "-float(\"inf\")",
+          "-torch.inf"
+        ],
+        [
+          "softmax"
+        ],
+        [
+          "-1",
+          "3"
+        ]
+      ],
+      "explanation": "**Attention核心**: 1)点积 2)缩放/√d_k 3)mask 4)softmax 5)加权。复杂度O(n²d)"
+    },
+    {
+      "id": 106,
+      "type": "代码",
+      "difficulty": "medium",
+      "order": 6,
+      "question": "【Step 6/14】Multi-Head Attention - 并行多个注意力头：",
+      "code": "class MultiHeadAttention(nn.Module):\n    \"\"\"多头注意力: 分h个头并行计算attention\"\"\"\n    def __init__(self, d_model, num_heads, dropout=0.1):\n        super().__init__()\n        assert d_model % num_heads == 0 # 确保d_model能被num_heads整除\n        self.d_model = d_model\n        self.num_heads = num_heads\n        self.d_k = d_model // num_heads\n        \n        # Q,K,V,O的投影矩阵\n        self.W_Q = nn.[blank](d_model, d_model)\n        self.W_K = nn.Linear(d_model, d_model)\n        self.W_V = nn.Linear(d_model, d_model)\n        self.W_O = nn.Linear(d_model, d_model)\n        \n        self.attention = ScaledDotProductAttention(dropout)\n        self.dropout = nn.Dropout(dropout)\n    \n    def forward(self, Q, K, V, mask=None):\n        batch_size = Q.size(0)\n        \n        # 投影并分割成多头\n        # (batch, seq, d_model)->(batch, seq, num_heads, d_k)->(batch, num_heads, seq, d_k)\n        # 其中d_model = d_k * num_heads\n        Q = self.W_Q(Q).view(batch_size, -1, self.num_heads, self.d_k).[blank](1, 2)\n        K = self.W_K(K).view(batch_size, -1, self.num_heads, self.d_k).transpose(1, 2)\n        V = self.W_V(V).view(batch_size, -1, self.num_heads, self.d_k).transpose(1, 2)\n        \n        # 应用attention\n        if mask is not None:\n            mask = mask.unsqueeze(1) # 为mask添加num_heads维度 默认值为1\n        output, attn_weights = self.attention(Q, K, V, mask)\n        \n        # 合并多头\n        # (batch, num_heads, seq, d_k)->(batch, seq, num_heads, d_k)->(batch, seq, d_model)\n        output = output.transpose(1, 2).contiguous()\n        output = output.view(batch_size, -1, self.[blank])\n        output = [blank] # 线性投影\n        \n        return output, attn_weights",
+      "answers": [
+        "Linear",
+        "transpose",
+        "d_model",
+        "self.W_O(output)"
+      ],
+      "acceptedAnswers": [
+        [
+          "Linear",
+          "linear"
+        ],
+        [
+          "transpose"
+        ],
+        [
+          "d_model"
+        ],
+        [
+          "self.W_O(output)"
+        ]
+      ],
+      "explanation": "**多头注意力**: 分h个头(d_k=d_model/h) → 并行计算 → concat → 投影。参数量4×d_model²"
+    },
+    {
+      "id": 107,
+      "type": "代码",
+      "difficulty": "medium",
+      "order": 7,
+      "question": "【Step 7/14】FFN - 两层全连接网络：",
+      "code": "class PositionwiseFeedForward(nn.Module):\n    \"\"\"FFN: d_model → d_ff → d_model\"\"\"\n    def __init__(self, d_model, d_ff, dropout=0.1):\n        super().__init__()\n        self.fc1 = nn.Linear(d_model, d_ff)\n        self.fc2 = nn.Linear([blank], d_model)\n        self.dropout = nn.Dropout(dropout)\n    \n    def forward(self, x):\n        x = self.fc1(x)\n        x = F.[blank](x)  # 激活函数\n        x = self.dropout(x)\n        x = self.fc2(x)\n        return x",
+      "answers": [
+        "d_ff",
+        "relu"
+      ],
+      "acceptedAnswers": [
+        [
+          "d_ff"
+        ],
+        [
+          "relu",
+          "ReLU",
+          "gelu",
+          "GELU"
+        ]
+      ],
+      "explanation": "**FFN**: 两层全连接,d_ff通常是d_model的4倍。Position-wise:每个位置独立应用。"
+    },
+    {
+      "id": 108,
+      "type": "代码",
+      "difficulty": "medium",
+      "order": 8,
+      "question": "【Step 8/14】Encoder Layer - Self-Attention + FFN：",
+      "code": "class EncoderLayer(nn.Module):\n    \"\"\"编码器层: Self-Attn → Add&Norm → FFN → Add&Norm\"\"\"\n    def __init__(self, d_model, num_heads, d_ff, dropout=0.1):\n        super().__init__()\n        self.self_attn = MultiHeadAttention(d_model, num_heads, dropout)\n        self.ffn = PositionwiseFeedForward(d_model, d_ff, dropout)\n        \n        self.norm1 = nn.[blank](d_model)\n        self.norm2 = nn.LayerNorm(d_model)\n        self.dropout1 = nn.Dropout(dropout)\n        self.dropout2 = nn.Dropout(dropout)\n    \n    def forward(self, x, mask=None):\n        # Self-Attention\n        attn_output, _ = self.self_attn(x, x, x, mask)\n        x = self.norm1(x + self.[blank](attn_output))\n        \n        # FFN\n        ffn_output = self.ffn(x)\n        x = self.norm2(x + self.dropout2([blank]))\n        \n        return x",
+      "answers": [
+        "LayerNorm",
+        "dropout1",
+        "ffn_output"
+      ],
+      "acceptedAnswers": [
+        [
+          "LayerNorm",
+          "layernorm"
+        ],
+        [
+          "dropout1"
+        ],
+        [
+          "ffn_output"
+        ]
+      ],
+      "explanation": "**Encoder Layer**: Self-Attention捕捉依赖,残差连接防梯度消失,LayerNorm稳定训练"
+    },
+    {
+      "id": 109,
+      "type": "代码",
+      "difficulty": "hard",
+      "order": 9,
+      "question": "【Step 9/14】Decoder Layer - 含Masked Attn和Cross Attn：",
+      "code": "class DecoderLayer(nn.Module):\n    \"\"\"解码器层: 3个子层\"\"\"\n    def __init__(self, d_model, num_heads, d_ff, dropout=0.1):\n        super().__init__()\n        self.self_attn = MultiHeadAttention(d_model, num_heads, dropout)\n        self.cross_attn = MultiHeadAttention(d_model, num_heads, dropout)\n        self.ffn = PositionwiseFeedForward(d_model, d_ff, dropout)\n        \n        self.norm1 = nn.LayerNorm(d_model)\n        self.norm2 = nn.LayerNorm(d_model)\n        self.norm3 = nn.LayerNorm(d_model)\n        self.dropout1 = nn.Dropout(dropout)\n        self.dropout2 = nn.Dropout(dropout)\n        self.dropout3 = nn.Dropout(dropout)\n    \n    def forward(self, x, encoder_output, src_mask=None, tgt_mask=None):\n        # Masked Self-Attention\n        attn_output, _ = self.self_attn(x, x, x, [blank])\n        x = self.norm1(x + self.dropout1(attn_output))\n        \n        # Cross-Attention: Q来自decoder, K/V来自encoder\n        attn_output, _ = self.cross_attn([blank], encoder_output, encoder_output, src_mask)\n        x = self.norm2(x + self.dropout2(attn_output))\n        \n        # FFN\n        ffn_output = self.ffn(x)\n        x = self.norm3(x + self.dropout3(ffn_output))\n        \n        return x",
+      "answers": [
+        "tgt_mask",
+        "x"
+      ],
+      "acceptedAnswers": [
+        [
+          "tgt_mask"
+        ],
+        [
+          "x"
+        ]
+      ],
+      "explanation": "**Decoder Layer**: 1)Masked Self-Attn(只看过去) 2)Cross-Attn(关注encoder) 3)FFN"
+    },
+    {
+      "id": 110,
+      "type": "代码",
+      "difficulty": "hard",
+      "order": 10,
+      "question": "【Step 10/14】Encoder - 堆叠多层EncoderLayer：",
+      "code": "class Encoder(nn.Module):\n    \"\"\"编码器: Token Emb + Pos Enc + N×EncoderLayer\"\"\"\n    def __init__(self, vocab_size, d_model, num_heads, d_ff, \n                 num_layers, dropout=0.1, max_len=5000):\n        super().__init__()\n        self.token_embedding = TokenEmbedding(vocab_size, d_model)\n        self.pos_encoding = PositionalEncoding(d_model, max_len)\n        \n        self.layers = nn.[blank]([\n            EncoderLayer(d_model, num_heads, d_ff, dropout)\n            for _ in range([blank])\n        ])\n        self.dropout = nn.Dropout(dropout)\n    \n    def forward(self, src, src_mask=None):\n        x = self.token_embedding(src)\n        x = self.pos_encoding(x)\n        x = self.dropout(x)\n        \n        for layer in self.layers:\n            x = layer(x, src_mask)\n        \n        return x",
+      "answers": [
+        "ModuleList",
+        "num_layers"
+      ],
+      "acceptedAnswers": [
+        [
+          "ModuleList",
+          "modulelist"
+        ],
+        [
+          "num_layers"
+        ]
+      ],
+      "explanation": "**Encoder**: 用nn.ModuleList堆叠层。BERT-base=12层, GPT-3=96层, 原始=6层"
+    },
+    {
+      "id": 111,
+      "type": "代码",
+      "difficulty": "hard",
+      "order": 11,
+      "question": "【Step 11/14】Decoder - 堆叠多层DecoderLayer：",
+      "code": "class Decoder(nn.Module):\n    \"\"\"解码器: 每层都接收encoder输出\"\"\"\n    def __init__(self, vocab_size, d_model, num_heads, d_ff,\n                 num_layers, dropout=0.1, max_len=5000):\n        super().__init__()\n        self.token_embedding = TokenEmbedding(vocab_size, d_model)\n        self.pos_encoding = PositionalEncoding(d_model, max_len)\n        \n        self.layers = nn.ModuleList([\n            DecoderLayer(d_model, num_heads, d_ff, dropout)\n            for _ in range(num_layers)\n        ])\n        self.dropout = nn.Dropout(dropout)\n    \n    def forward(self, tgt, encoder_output, src_mask=None, tgt_mask=None):\n        x = self.token_embedding(tgt)\n        x = self.pos_encoding(x)\n        x = self.dropout(x)\n        \n        for layer in self.[blank]:\n            x = layer(x, [blank], src_mask, tgt_mask)\n        \n        return x",
+      "answers": [
+        "layers",
+        "encoder_output"
+      ],
+      "acceptedAnswers": [
+        [
+          "layers",
+          "self.layers"
+        ],
+        [
+          "encoder_output"
+        ]
+      ],
+      "explanation": "**Decoder**: 每层通过Cross-Attention接收encoder输出(memory)"
+    },
+    {
+      "id": 112,
+      "type": "代码",
+      "difficulty": "hard",
+      "order": 12,
+      "question": "【Step 12/14】Transformer - 组合Encoder和Decoder：",
+      "code": "class Transformer(nn.Module):\n    \"\"\"完整Transformer: Src→Encoder→Decoder←Tgt\"\"\"\n    def __init__(self, src_vocab_size, tgt_vocab_size, d_model=512, \n                 num_heads=8, d_ff=2048, num_layers=6, dropout=0.1, max_len=5000):\n        super().__init__()\n        \n        self.encoder = [blank](src_vocab_size, d_model, num_heads, \n                                      d_ff, num_layers, dropout, max_len)\n        self.decoder = Decoder(tgt_vocab_size, d_model, num_heads,\n                              d_ff, num_layers, dropout, max_len)\n        \n        # 输出投影: d_model → vocab_size\n        self.output_projection = nn.Linear([blank], tgt_vocab_size)\n    \n    def forward(self, src, tgt, src_mask=None, tgt_mask=None):\n        encoder_output = self.encoder(src, src_mask)\n        decoder_output = self.decoder(tgt, encoder_output, src_mask, tgt_mask)\n        output = self.[blank](decoder_output)\n        return output\n    \n    def generate_square_subsequent_mask(self, sz):\n        \"\"\"生成causal mask(下三角)\"\"\"\n        mask = torch.triu(torch.ones(sz, sz), diagonal=1).bool()\n        return ~mask",
+      "answers": [
+        "Encoder",
+        "d_model",
+        "output_projection"
+      ],
+      "acceptedAnswers": [
+        [
+          "Encoder"
+        ],
+        [
+          "d_model"
+        ],
+        [
+          "output_projection",
+          "self.output_projection"
+        ]
+      ],
+      "explanation": "**Transformer**: Encoder处理源序列→Decoder生成目标序列。标准配置65M参数"
+    },
+    {
+      "id": 113,
+      "type": "选择",
+      "difficulty": "hard",
+      "order": 13,
+      "question": "【Step 13/14】参数初始化策略：",
+      "options": [
+        "A. 全部初始化为0",
+        "B. 全部初始化为1",
+        "C. Xavier/Glorot初始化(Linear)，正态分布(Embedding)",
+        "D. 随机初始化"
+      ],
+      "correct": 2,
+      "explanation": "**参数初始化**: Linear用Xavier保持方差稳定,Embedding用正态(std=0.02),Bias初始化为0。全0会导致对称性问题。"
+    },
+    {
+      "id": 114,
+      "type": "选择",
+      "difficulty": "hard",
+      "order": 14,
+      "question": "【Step 14/14】Transformer的核心创新：",
+      "options": [
+        "A. 使用CNN代替RNN",
+        "B. 完全基于Attention，实现并行化和长距离依赖",
+        "C. 引入LSTM门控机制",
+        "D. 使用更深网络"
+      ],
+      "correct": 1,
+      "explanation": "**恭喜完成！** Transformer革命性创新: 1)完全基于Attention 2)并行训练 3)长距离依赖建模 4)可扩展到数十亿参数"
+    }
+  ]
+}

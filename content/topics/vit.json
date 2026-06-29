@@ -1,0 +1,92 @@
+{
+  "slug": "vit",
+  "label": "ViT",
+  "category": "多模态",
+  "order": 100,
+  "intro": {
+    "title": "Vision Transformer (ViT)",
+    "subtitle": "An Image is Worth 16x16 Words",
+    "description": "ViT由Google在2020年提出，将Transformer架构成功应用于计算机视觉领域，证明了纯Transformer架构在图像分类上可以达到甚至超越CNN的性能。\n\n**核心创新：**\n- **图像分块**：将图像切分为固定大小的patches (16x16)\n- **线性投影**：将每个patch展平并映射到embedding空间\n- **位置编码**：为每个patch添加可学习的位置嵌入\n- **[CLS] token**：用于分类的特殊token\n\n**关键发现：**\n- 在大规模数据集上，ViT可以超越CNN\n- Transformer的归纳偏置更少，需要更多数据\n- 中层注意力可视化显示模型学习到全局关系\n\nViT开启了视觉Transformer的新时代，影响了后续众多多模态模型的设计。",
+    "image": "Transformer.png"
+  },
+  "questions": [
+    {
+      "id": 172,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "ViT最初是为了解决什么问题而提出的？",
+      "options": [
+        "A. CNN在小数据集上表现不佳",
+        "B. 探索Transformer在计算机视觉中的潜力",
+        "C. 解决CNN的归纳偏置限制",
+        "D. 减少模型参数量"
+      ],
+      "correct": 1,
+      "explanation": "ViT论文《An Image is Worth 16x16 Words》的核心目标是验证Transformer架构在计算机视觉任务中的有效性。作者想要探索：1) 是否可以直接将NLP中成功的Transformer应用到视觉；2) 在大规模数据集上，纯Transformer能否匹敌或超越CNN。结果表明在足够数据的情况下，ViT确实可以超越CNN。"
+    },
+    {
+      "id": 173,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "ViT中的Patch Embedding是如何工作的？",
+      "options": [
+        "A. 将图像分成重叠的patch，用CNN编码",
+        "B. 将图像分成不重叠的patch，线性投影到固定维度",
+        "C. 使用池化操作降低图像分辨率",
+        "D. 应用卷积核提取局部特征"
+      ],
+      "correct": 1,
+      "explanation": "**ViT的Patch Embedding过程**：\n\n1. **图像切分**：将输入图像（如224×224）分成固定大小的patch（如16×16），得到196个patch\n\n2. **展平**：每个patch从16×16×3展平为768维向量（16×16×3=768）\n\n3. **线性投影**：通过可学习的线性层将768维投影到模型维度（如768维）\n\n```python\n# 等价实现：用卷积做线性投影\nself.patch_embed = nn.Conv2d(3, embed_dim, \n                            kernel_size=patch_size, \n                            stride=patch_size)\n```\n\n这样就将图像变成了类似文本序列的token序列，可以输入Transformer处理。"
+    },
+    {
+      "id": 174,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "ViT中的[CLS] token的作用是什么？",
+      "options": [
+        "A. 标记序列的开始",
+        "B. 分离不同的patch",
+        "C. 用于分类任务的全局表示",
+        "D. 提供位置信息"
+      ],
+      "correct": 2,
+      "explanation": "**[CLS] token作用**：\n\n**设计思想**：借鉴BERT中的[CLS] token\n- 在patch序列开头添加一个特殊的可学习token\n- 通过自注意力机制聚合全局信息\n\n**具体作用**：\n1. **全局表示**：在多层Transformer后，[CLS] token包含了整个图像的全局特征\n2. **分类头输入**：将[CLS] token的输出向量输入MLP分类头\n3. **避免平均池化**：相比简单平均所有patch特征，[CLS]能学习更好的聚合方式\n\n```python\n# 伪代码\ncls_token = nn.Parameter(torch.randn(1, 1, embed_dim))\nx = torch.cat([cls_token.expand(B, -1, -1), patch_embeddings], dim=1)\n\n# Transformer处理\nx = transformer(x)\n\n# 使用CLS token做分类\nlogits = classifier(x[:, 0])  # 取第一个token\n```"
+    },
+    {
+      "id": 175,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "ViT相比CNN缺少哪种归纳偏置，如何解决？",
+      "options": [
+        "A. 平移等变性，通过数据增强解决",
+        "B. 局部连接和权重共享，通过大规模预训练解决",
+        "C. 尺度不变性，通过多尺度训练解决",
+        "D. 旋转等变性，通过旋转增强解决"
+      ],
+      "correct": 1,
+      "explanation": "**CNN的归纳偏置**：\n- **局部连接**：每个神经元只关注局部区域\n- **权重共享**：相同的卷积核在不同位置共享参数\n- **平移等变性**：输入平移，输出相应平移\n\n**ViT的不足**：\n- Self-attention是全连接的，没有局部性假设\n- 每个position都有独立参数，没有权重共享\n- 需要学习这些模式，而不是内置\n\n**解决方案**：\n1. **大规模预训练**：在JFT-300M等大数据集上预训练，让模型自动学习这些模式\n2. **位置编码**：通过位置编码间接提供空间结构信息\n3. **数据增强**：大量的平移、旋转、裁剪等增强\n4. **混合架构**：如结合CNN的stem（early convolution）\n\n**关键发现**：有足够数据时，学习到的特征可以超越手工设计的偏置"
+    },
+    {
+      "id": 176,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "为什么ViT需要大规模预训练才能超越CNN？",
+      "options": [
+        "A. ViT参数量更大，需要更多数据",
+        "B. ViT缺乏视觉归纳偏置，需要从数据中学习",
+        "C. Transformer本身更难优化",
+        "D. 位置编码需要大量数据才能有效"
+      ],
+      "correct": 1,
+      "explanation": "**根本原因**：ViT缺乏CNN内置的视觉归纳偏置\n\n**CNN的先验知识**：\n- 局部性：相邻像素相关性更强\n- 权重共享：相同模式在不同位置重复\n- 层次性：从局部到全局逐步抽象\n\n**ViT的学习需求**：\n- 必须从数据中学习这些视觉模式\n- Self-attention需要学习关注相关区域\n- 没有内置的多尺度处理机制\n\n**实验证据**：\n- 小数据集（ImageNet-1k）：CNN > ViT\n- 中等数据集（ImageNet-21k）：ViT ≈ CNN  \n- 大数据集（JFT-300M）：ViT > CNN\n\n**转折点**：约1400万张图像是关键threshold\n\n**现代改进**：\n- DeiT：知识蒸馏，用CNN教师网络\n- PVT：金字塔结构\n- Swin：滑动窗口，重新引入局部性"
+    },
+    {
+      "id": 177,
+      "type": "简答",
+      "difficulty": "medium",
+      "question": "ViT中位置编码为什么重要？都有哪些类型的位置编码？",
+      "answer": "位置编码提供空间位置信息，因为self-attention置换不变。包括：绝对位置编码(原始ViT)、相对位置编码(Swin)、可学习位置编码、无位置编码等",
+      "explanation": "**位置编码的重要性**：\n\n**核心问题**：Self-attention是置换不变的\n- patch [A,B,C] 和 [C,B,A] 会产生相同结果\n- 但图像的空间位置信息至关重要\n- 左上角和右下角的patch应该有不同表示\n\n**ViT位置编码类型**：\n\n**1. 绝对位置编码（原始ViT）**：\n```python\n# 可学习的位置编码\nself.pos_embed = nn.Parameter(torch.randn(1, num_patches+1, embed_dim))\nx = x + self.pos_embed\n```\n- 每个位置有独立的编码向量\n- 通过训练学习\n\n**2. 相对位置编码（Swin Transformer）**：\n```python\n# 计算相对位置偏置\nrelative_position_bias = self.relative_position_bias_table[\n    self.relative_position_index.view(-1)].view(\n    num_patches, num_patches, -1)\n```\n- 基于patch间相对距离\n- 泛化能力更强\n\n**3. 2D位置编码**：\n```python\n# 行列位置分别编码\nrow_embed = self.row_embed(torch.arange(H))\ncol_embed = self.col_embed(torch.arange(W))\npos_embed = row_embed.unsqueeze(1) + col_embed.unsqueeze(0)\n```\n\n**4. 无位置编码**：\n- 一些工作表明在某些情况下可以去除\n- 依赖数据增强和模型容量\n\n**选择建议**：\n- 标准任务：可学习绝对位置编码\n- 多分辨率：相对位置编码\n- 检测/分割：2D aware编码"
+    }
+  ]
+}

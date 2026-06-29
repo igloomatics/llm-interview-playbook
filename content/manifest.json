@@ -1,0 +1,179 @@
+{
+  "generatedFrom": "content/topics/*.json",
+  "totalDecks": 17,
+  "totalQuestions": 189,
+  "categories": [
+    {
+      "category": "NLP",
+      "decks": [
+        {
+          "slug": "transformer-intro",
+          "label": "Transformer入门",
+          "category": "NLP",
+          "order": 100,
+          "count": 15,
+          "hasIntro": true,
+          "subtitle": "Attention Is All You Need"
+        },
+        {
+          "slug": "transformer-advanced",
+          "label": "Transformer进阶",
+          "category": "NLP",
+          "order": 200,
+          "count": 41,
+          "hasIntro": true,
+          "subtitle": "深入理解Transformer机制"
+        },
+        {
+          "slug": "transformer-from-scratch",
+          "label": "手撕Transformer",
+          "category": "NLP",
+          "order": 300,
+          "count": 14,
+          "hasIntro": true,
+          "subtitle": "从零实现完整的Transformer"
+        },
+        {
+          "slug": "bert",
+          "label": "BERT",
+          "category": "NLP",
+          "order": 400,
+          "count": 30,
+          "hasIntro": true,
+          "subtitle": "Bidirectional Encoder Representations from Transformers"
+        }
+      ]
+    },
+    {
+      "category": "多模态",
+      "decks": [
+        {
+          "slug": "vit",
+          "label": "ViT",
+          "category": "多模态",
+          "order": 100,
+          "count": 6,
+          "hasIntro": true,
+          "subtitle": "An Image is Worth 16x16 Words"
+        },
+        {
+          "slug": "clip",
+          "label": "CLIP",
+          "category": "多模态",
+          "order": 200,
+          "count": 5,
+          "hasIntro": true,
+          "subtitle": "Contrastive Language-Image Pre-training"
+        },
+        {
+          "slug": "blip",
+          "label": "BLIP",
+          "category": "多模态",
+          "order": 300,
+          "count": 8,
+          "hasIntro": true,
+          "subtitle": "Bootstrapping Language-Image Pre-training"
+        },
+        {
+          "slug": "blip2",
+          "label": "BLIP2",
+          "category": "多模态",
+          "order": 400,
+          "count": 3,
+          "hasIntro": true,
+          "subtitle": "Bootstrapping Language-Image Pre-training with Frozen Models"
+        },
+        {
+          "slug": "llava",
+          "label": "LLaVA",
+          "category": "多模态",
+          "order": 500,
+          "count": 5,
+          "hasIntro": true,
+          "subtitle": "Large Language and Vision Assistant"
+        }
+      ]
+    },
+    {
+      "category": "前置理论",
+      "decks": [
+        {
+          "slug": "classic-ml",
+          "label": "经典机器学习",
+          "category": "前置理论",
+          "order": 100,
+          "count": 10,
+          "hasIntro": false
+        },
+        {
+          "slug": "deep-learning-basics",
+          "label": "深度学习基础",
+          "category": "前置理论",
+          "order": 200,
+          "count": 10,
+          "hasIntro": false
+        }
+      ]
+    },
+    {
+      "category": "强化学习",
+      "decks": [
+        {
+          "slug": "bandits",
+          "label": "Bandits",
+          "category": "强化学习",
+          "order": 100,
+          "count": 3,
+          "hasIntro": false
+        },
+        {
+          "slug": "policy-gradient",
+          "label": "PG",
+          "category": "强化学习",
+          "order": 200,
+          "count": 4,
+          "hasIntro": false
+        },
+        {
+          "slug": "q-learning",
+          "label": "Q-Learning",
+          "category": "强化学习",
+          "order": 300,
+          "count": 3,
+          "hasIntro": false
+        },
+        {
+          "slug": "policy-optimization",
+          "label": "策略优化",
+          "category": "强化学习",
+          "order": 400,
+          "count": 4,
+          "hasIntro": true,
+          "subtitle": "Trust Region to Proximal Policy Optimization"
+        },
+        {
+          "slug": "human-alignment",
+          "label": "人类对齐",
+          "category": "强化学习",
+          "order": 500,
+          "count": 4,
+          "hasIntro": false
+        }
+      ]
+    },
+    {
+      "category": "推理部署",
+      "decks": [
+        {
+          "slug": "llm-inference-deploy",
+          "label": "大模型推理与部署",
+          "category": "推理部署",
+          "order": 100,
+          "count": 24,
+          "hasIntro": true,
+          "subtitle": "期末试卷精解 · KV Cache / RoPE / 量化 / FlashAttention / 投机解码 / 系统优化"
+        }
+      ]
+    }
+  ]
+}
