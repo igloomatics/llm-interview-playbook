@@ -1,0 +1,13 @@
+{
+  "name": "llm-interview-playbook",
+  "version": "1.0.0",
+  "description": "LeetCode 风格的大模型八股刷题站 —— 题库以 /content 下的 JSON 文件维护",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "build:manifest": "node scripts/build-manifest.mjs",
+    "check": "node scripts/validate.mjs && node scripts/build-manifest.mjs"
+  },
+  "license": "MIT"
+}

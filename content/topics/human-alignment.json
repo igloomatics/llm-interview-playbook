@@ -1,0 +1,57 @@
+{
+  "slug": "human-alignment",
+  "label": "人类对齐",
+  "category": "强化学习",
+  "order": 500,
+  "questions": [
+    {
+      "id": 9003,
+      "type": "简介",
+      "difficulty": "简介",
+      "question": "人类对齐技术概述",
+      "explanation": "## 人类对齐(Human Alignment)\n\n让AI系统行为符合人类价值观和偏好的技术。\n\n---\n\n### RLHF - 人类反馈强化学习\n\n**Reinforcement Learning from Human Feedback**\n\n**三阶段流程**：\n\n**1. 监督微调(SFT)**\n- 在高质量示例上训练\n- 建立基本能力\n\n**2. 奖励建模(RM)**\n- 训练奖励模型学习人类偏好\n- 输入：(prompt, response_好, response_差)\n- 输出：奖励分数\n\n**3. PPO优化**\n- 使用奖励模型优化策略\n- 添加KL散度约束防止偏离\n\n**应用**：ChatGPT、Claude、GPT-4\n\n---\n\n### DPO - 直接偏好优化\n\n**Direct Preference Optimization (2023)**\n\n**核心思想**：跳过奖励模型，直接优化偏好\n\n**损失函数**：\n$$L_{DPO} = -E\\left[\\log \\sigma\\left(\\beta \\log \\frac{\\pi_\\theta(y_w|x)}{\\pi_{ref}(y_w|x)} - \\beta \\log \\frac{\\pi_\\theta(y_l|x)}{\\pi_{ref}(y_l|x)}\\right)\\right]$$\n\n**优势**：\n- ✅ 简化流程(SFT→DPO)\n- ✅ 训练稳定\n- ✅ 效果接近RLHF\n\n**应用**：Llama 3、Mistral\n\n---\n\n### RLVR - 可验证奖励强化学习\n\n**Reinforcement Learning from Verifiable Rewards (2024)**\n\n**核心思想**：使用可自动验证的奖励\n\n**适用场景**：\n- ✅ 数学推理(可验证正确性)\n- ✅ 代码生成(可运行测试)\n- ✅ 格式遵循(可检查结构)\n- ❌ 创意写作(主观评判)\n- ❌ 开放对话(无标准答案)\n\n**应用**：DeepSeek R1\n- GSM8K: 58%→79%\n- MATH: 28%→51%\n\n---\n\n### 技术对比\n\n| 方法 | 复杂度 | 数据需求 | 适用场景 |\n|------|--------|----------|----------|\n| RLHF | 高(3阶段) | 人类偏好 | 通用对话 |\n| DPO | 中(2阶段) | 人类偏好 | 通用对话 |\n| RLVR | 低 | 可验证任务 | 数学/代码 |"
+    },
+    {
+      "id": 211,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "RLHF(Reinforcement Learning from Human Feedback)的三个阶段是什么？",
+      "options": [
+        "A. 预训练-微调-部署",
+        "B. 监督微调(SFT)-奖励建模(RM)-强化学习(PPO)",
+        "C. 数据收集-模型训练-评估",
+        "D. 探索-利用-优化"
+      ],
+      "correct": 1,
+      "explanation": "**RLHF**是让大语言模型符合人类偏好的核心技术，被ChatGPT、Claude等采用。\n\n**三阶段流程**（选项B）：\n\n**阶段1: 监督微调(SFT)**\n```python\nfor (prompt, good_response) in sft_data:\n    loss = cross_entropy(model(prompt), good_response)\n```\n- 在高质量演示数据上训练\n- 建立基本对话能力\n\n**阶段2: 奖励建模(RM)**\n```python\n# 训练奖励模型\nfor (prompt, response_1, response_2, preference):\n    score_1 = reward_model(prompt, response_1)\n    score_2 = reward_model(prompt, response_2)\n    loss = -log(sigmoid(score_1 - score_2))\n```\n- 学习人类偏好\n- 用模型代替人类打分\n\n**阶段3: 强化学习(PPO)**\n```python\nfor prompt in prompts:\n    response = policy.generate(prompt)\n    reward = reward_model(prompt, response)\n    ppo_update(reward)  # 最大化RM分数\n```\n- 优化策略以最大化奖励\n- 保持与原模型接近（KL约束）\n\n**为什么三阶段？**\n1. SFT：建立基础（直接RL太难）\n2. RM：自动评估（人工标注太贵）\n3. RL：超越演示（优化到最优）\n\n**应用**：\nChatGPT、GPT-4、Claude都使用RLHF训练！"
+    },
+    {
+      "id": 212,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "DPO(Direct Preference Optimization)相比RLHF的主要简化是什么？",
+      "options": [
+        "A. 不需要人类标注",
+        "B. 跳过奖励模型，直接优化偏好",
+        "C. 不需要预训练模型",
+        "D. 训练速度更快"
+      ],
+      "correct": 1,
+      "explanation": "**DPO**(Direct Preference Optimization, 2023)简化了RLHF流程。\n\n**RLHF复杂性**：\n```\n3阶段：SFT → 训练RM → PPO\n         ↑复杂   ↑复杂\n```\n\n**DPO简化**（选项B）：\n```\n2阶段：SFT → DPO\n         ↑直接优化偏好！\n```\n跳过了奖励模型和PPO！\n\n**DPO损失函数**：\n```python\n# y_w: 偏好回答, y_l: 非偏好回答\nloss = -log σ(\n    β·log(π(y_w|x)/π_ref(y_w|x))\n  - β·log(π(y_l|x)/π_ref(y_l|x))\n)\n```\n直接在偏好对上优化！\n\n**数学洞察**：\nDPO等价于RLHF的最优解\n但不需要显式奖励模型\n\n**优势**：\n1. ✓ 更简单（省RM和PPO）\n2. ✓ 更稳定（无RM误差传播）\n3. ✓ 更快（减少阶段）\n4. ✓ 效果相当（接近RLHF）\n\n**代码对比**：\n```python\n# RLHF\nreward = reward_model(x, y)  # 需要RM\nppo_update(reward)  # 需要PPO\n\n# DPO\nloss = dpo_loss(x, y_w, y_l)  # 直接优化\ngradient_descent(loss)\n```\n\n**应用**：\nLlama 3、Mistral等使用DPO\n\n所以答案是B：跳过RM，直接优化偏好！"
+    },
+    {
+      "id": 213,
+      "type": "选择",
+      "difficulty": "hard",
+      "question": "RLVR(Reinforcement Learning from Verifiable Rewards)最适合哪类任务？",
+      "options": [
+        "A. 开放式创意写作",
+        "B. 情感对话",
+        "C. 数学推理和代码生成（有明确正确答案）",
+        "D. 多轮闲聊"
+      ],
+      "correct": 2,
+      "explanation": "**RLVR**(Reinforcement Learning from Verifiable Rewards, 2025)使用可自动验证的奖励，被DeepSeek R1、Tülu 3采用。\n\n**核心特点**：可验证的奖励\n```python\ndef verifiable_reward(task, response):\n    if can_verify_correctness(task):\n        return 1 if is_correct(response) else 0\n    else:\n        return None  # 不适用RLVR\n```\n\n**适合RLVR**（选项C）：\n\n**1. 数学推理**：\n```python\n问题: \"计算∫x²dx\"\n答案: \"x³/3 + C\"\n# 可以符号验证！ → reward=1或0\n```\n\n**2. 代码生成**：\n```python\n问题: \"写斐波那契函数\"\ndef verify(code, test_cases):\n    for input, expected in test_cases:\n        if execute(code, input) != expected:\n            return 0\n    return 1  # 通过所有测试\n```\n\n**3. 格式遵循**：\n```python\n要求: \"用JSON输出\"\ndef verify(response):\n    try:\n        json.loads(response)\n        return 1\n    except:\n        return 0\n```\n\n**不适合RLVR**：\n\nA. **创意写作** ✗\n```\n\"写首春天的诗\"\n哪个\"更正确\"？主观！需要RLHF\n```\n\nB. **情感对话** ✗\n```\n\"我很难过\" → \"我理解你\"\nvs \"会好起来的\"\n哪个更好？需要人类判断\n```\n\nD. **多轮闲聊** ✗\n没有客观正确标准\n\n**RLVR vs RLHF**：\n\n| 维度 | RLVR | RLHF |\n|------|------|------|\n| 奖励 | 自动验证器 | 人类偏好 |\n| 任务 | 有正确答案 | 开放式 |\n| 成本 | 低 | 高 |\n| 示例 | 数学/代码 | 对话/创作 |\n\n**应用**：\nDeepSeek R1用RLVR训练推理\nGSM8K: 58%→79%\nMATH: 28%→51%\n\n所以答案是C：数学和代码等有明确正确答案的任务！"
+    }
+  ]
+}

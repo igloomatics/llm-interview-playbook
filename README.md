@@ -54,6 +54,7 @@
 除了刷题模式，本仓库还在 [`book/`](book/) 目录下提供"系统化学习"的长篇读物：
 
 - 📘 [《MoE 混合专家模型完全指南》](book/moe/README.md) —— 12 章 + 2 附录，从 1991 年的经典 MoE 讲到 2025 年的 DeepSeek-V3 / Mixtral / Qwen-MoE，覆盖原理、训练、推理、工程与面试题。
+- 📝 [《大模型推理与部署·期末试卷精解》](book/llm-inference-exam/README.md) —— 12 选择 + 6 填空 + 6 解答，题目与答案解析一一对照，覆盖 KV Cache、RoPE、量化、FlashAttention、投机解码、PagedAttention 与系统级综合优化。
 
 > 刷题查漏补缺，看书构建体系，二者结合最佳。
 

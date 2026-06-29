@@ -1,0 +1,50 @@
+{
+  "slug": "bandits",
+  "label": "Bandits",
+  "category": "强化学习",
+  "order": 100,
+  "questions": [
+    {
+      "id": 199,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "多臂老虎机(Multi-Armed Bandits)问题中，\"探索-利用权衡\"指的是什么？",
+      "options": [
+        "A. 在收集新信息和使用已知最优选择之间做平衡",
+        "B. 在增加模型复杂度和减少过拟合之间做平衡",
+        "C. 在加快训练速度和提高准确度之间做平衡",
+        "D. 在增加样本数量和减少计算成本之间做平衡"
+      ],
+      "correct": 0,
+      "explanation": "**多臂老虎机(Multi-Armed Bandits, MAB)**是强化学习中最基础的问题，最早可追溯到1933年Thompson Sampling的提出。\n\n**问题描述**：想象赌场中有K个老虎机，每个有不同但未知的奖励概率。你需要决定拉哪个拉杆以最大化总奖励。\n\n**核心挑战 - 探索-利用权衡**：\n- **探索(Exploration)**：尝试不同老虎机以了解奖励分布\n- **利用(Exploitation)**：选择当前已知的最优老虎机\n- **权衡(Tradeoff)**：过度探索浪费机会，过度利用可能错过更好选择\n\n**经典算法**：\n1. **ε-贪婪**：以概率ε探索，1-ε利用\n2. **UCB(2002)**：基于置信上界，自动平衡\n3. **Thompson Sampling(1933)**：贝叶斯方法，实践最优\n\n**应用**：在线广告、推荐系统、临床试验、A/B测试"
+    },
+    {
+      "id": 200,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "UCB(Upper Confidence Bound)算法的核心公式是什么？",
+      "options": [
+        "A. Q(a) = 平均奖励",
+        "B. UCB(a) = Q̄(a) + c·√(ln(t)/N(a))",
+        "C. Q(a) = Q(a) + α(r - Q(a))",
+        "D. UCB(a) = Q̄(a) - σ(a)"
+      ],
+      "correct": 1,
+      "explanation": "**UCB(Upper Confidence Bound)**由Auer等人2002年提出，是\"乐观面对不确定性\"的策略。\n\n**核心公式**（选项B）：\n```\nUCB(a) = Q̄(a) + c·√(ln(t)/N(a))\n         ↑        ↑\n      平均奖励  不确定性奖励\n```\n\n**公式解读**：\n- **Q̄(a)**：动作a的平均奖励估计\n- **√(ln(t)/N(a))**：不确定性项\n  - N(a)小（尝试少）→ 上界大 → 鼓励探索\n  - N(a)大（尝试多）→ 上界小 → 倾向利用\n- **c**：探索参数，通常取√2\n\n**优势**：\n- 自适应探索（无需手动设ε）\n- 理论保证：遗憾O(√(KT ln T))\n- 实践效果好\n\nUCB自动在不确定的动作和高回报动作间权衡！"
+    },
+    {
+      "id": 201,
+      "type": "选择",
+      "difficulty": "hard",
+      "question": "Contextual Bandits与传统Bandits的主要区别是什么？",
+      "options": [
+        "A. 动作空间更大",
+        "B. 决策依赖上下文/状态信息",
+        "C. 奖励更高",
+        "D. 可以处理连续动作"
+      ],
+      "correct": 1,
+      "explanation": "**Contextual Bandits**是介于无状态Bandits和完整MDP之间的框架。\n\n**传统Bandits**：\n```python\naction = policy()  # 无状态\nreward = env.pull(action)\n```\n奖励分布：P(r|a)\n\n**Contextual Bandits**（选项B）：\n```python\ncontext = env.observe()  # 观察上下文\naction = policy(context)  # 基于context\nreward = env.pull(action, context)\n```\n奖励分布：P(r|x,a)\n\n**应用例子**：\n**推荐系统**：\n- Context：用户特征（年龄、历史）\n- Action：推荐哪个商品\n- Reward：点击/购买\n不同用户（context）的最优推荐不同！\n\n**与MDP区别**：\n- Contextual Bandit：context独立采样\n- MDP：状态转移有依赖\n\n适用于个性化推荐、动态定价、医疗决策等场景。"
+    }
+  ]
+}

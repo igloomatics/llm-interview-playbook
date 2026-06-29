@@ -1,0 +1,78 @@
+{
+  "slug": "clip",
+  "label": "CLIP",
+  "category": "多模态",
+  "order": 200,
+  "intro": {
+    "title": "CLIP",
+    "subtitle": "Contrastive Language-Image Pre-training",
+    "description": "CLIP由OpenAI在2021年提出，通过对比学习将图像和文本映射到同一个特征空间，实现了强大的零样本迁移能力。\n\n**核心思想：**\n- **对比学习**：最大化匹配图像-文本对的相似度，最小化不匹配对的相似度\n- **大规模预训练**：在4亿图像-文本对上训练\n- **双编码器架构**：图像编码器（ViT或ResNet）+ 文本编码器（Transformer）\n- **零样本推理**：无需微调即可完成各种视觉任务\n\n**应用场景：**\n- 零样本图像分类\n- 图像-文本检索\n- 多模态表示学习\n- 下游任务的强大特征提取器\n\nCLIP证明了大规模对比学习的有效性，成为多模态学习的重要基础。",
+    "image": "Transformer.png"
+  },
+  "questions": [
+    {
+      "id": 178,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "CLIP的全称是什么？",
+      "options": [
+        "A. Contrastive Language-Image Pre-training",
+        "B. Cross-Lingual Image Processing",
+        "C. Computer Language Image Processing",
+        "D. Contrastive Learning for Image Prediction"
+      ],
+      "correct": 0,
+      "explanation": "**CLIP全称**：Contrastive Language-Image Pre-training（对比语言-图像预训练）\n\n**名称含义**：\n- **Contrastive**：使用对比学习方法\n- **Language-Image**：同时处理文本和图像\n- **Pre-training**：大规模预训练模型\n\n**核心创新**：通过网络上的图像-文本对进行大规模对比预训练，学习视觉和语言的联合表示空间。"
+    },
+    {
+      "id": 179,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "CLIP主要解决了什么问题？",
+      "options": [
+        "A. 图像分类的准确率问题",
+        "B. 视觉和语言的跨模态理解",
+        "C. 模型训练速度问题",
+        "D. 图像生成质量问题"
+      ],
+      "correct": 1,
+      "explanation": "**CLIP解决的核心问题**：视觉和语言的跨模态对齐\n\n**传统问题**：\n- 视觉模型只能处理固定类别\n- 难以理解自然语言描述\n- 零样本分类能力有限\n\n**CLIP的突破**：\n1. **统一表示空间**：将图像和文本映射到同一向量空间\n2. **零样本分类**：可以分类训练时未见过的类别\n3. **自然语言理解**：支持复杂的文本描述和查询\n4. **跨模态检索**：图文互检，文本搜图像\n\n**应用价值**：\n- 替代固定标签的分类器\n- 支持开放式视觉理解\n- 为多模态AI奠定基础"
+    },
+    {
+      "id": 180,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "CLIP训练使用的对称交叉熵损失公式是什么？",
+      "options": [
+        "A. L = -log(exp(sim(i,t))/Σexp(sim(i,t_k)))",
+        "B. L = L_i2t + L_t2i，其中L_i2t = -log(exp(τ·sim(i,t))/Σexp(τ·sim(i,t_k)))",
+        "C. L = MSE(image_features, text_features)",
+        "D. L = -sim(i,t) + log(Σexp(sim(i,t_k)))"
+      ],
+      "correct": 1,
+      "explanation": "**CLIP对称交叉熵损失**：\n\n**完整公式**：\n```\nL = (L_i2t + L_t2i) / 2\n```\n\n**图像到文本（i2t）**：\n```\nL_i2t = -log(exp(τ·sim(i,t)) / Σ_k exp(τ·sim(i,t_k)))\n```\n\n**文本到图像（t2i）**：\n```\nL_t2i = -log(exp(τ·sim(t,i)) / Σ_k exp(τ·sim(t_k,i)))\n```\n\n**关键要素**：\n- **τ（tau）**：温度参数，可学习标量（初始为ln(100)≈4.6）\n- **sim(i,t)**：图像和文本特征的余弦相似度\n- **对称性**：图像找文本 + 文本找图像\n\n**直观理解**：\n- 正样本对相似度最大化\n- 负样本对相似度最小化\n- 温度参数控制分布尖锐程度\n\n**实现技巧**：\n```python\n# 计算相似度矩阵\nlogits = image_features @ text_features.T * temperature\n\n# 对称损失\nlabels = torch.arange(len(logits))\nloss_i = F.cross_entropy(logits, labels)\nloss_t = F.cross_entropy(logits.T, labels)\nloss = (loss_i + loss_t) / 2\n```"
+    },
+    {
+      "id": 181,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "CLIP的零样本分类能力是如何实现的？",
+      "options": [
+        "A. 通过数据增强技术",
+        "B. 使用类别名称作为文本prompt与图像匹配",
+        "C. 预训练时包含所有可能类别",
+        "D. 使用元学习算法"
+      ],
+      "correct": 1,
+      "explanation": "**CLIP零样本分类原理**：\n\n**核心思想**：将分类问题转换为图像-文本匹配问题\n\n**实现步骤**：\n\n1. **构造文本prompt**：\n```python\nclasses = [\"cat\", \"dog\", \"bird\"]\ntexts = [f\"a photo of a {cls}\" for cls in classes]\n```\n\n2. **编码**：\n```python\nimage_features = clip.encode_image(image)\ntext_features = clip.encode_text(texts)\n```\n\n3. **计算相似度**：\n```python\nsimilarity = image_features @ text_features.T\nprediction = similarity.argmax(dim=-1)\n```\n\n**为什么可行？**\n- CLIP在训练时见过大量图像-文本对\n- 学会了视觉概念和语言描述的对应关系\n- 新类别只要能用语言描述，就能利用这种对应关系\n\n**prompt工程重要性**：\n- \"a photo of a {class}\" 比直接用类名效果好\n- 可以加入更多上下文：\"a photo of a {class}, a type of animal\"\n\n**限制**：\n- 性能依赖于训练数据的覆盖度\n- 需要合适的文本描述\n- 对于非常细粒度的类别可能效果有限"
+    },
+    {
+      "id": 182,
+      "type": "简答",
+      "difficulty": "medium",
+      "question": "CLIP的训练流程是怎样的？数据来源和规模如何？",
+      "answer": "从网络收集4亿图像-文本对，双编码器架构，对比学习训练。图像用ViT或ResNet编码，文本用Transformer编码，通过对称交叉熵损失优化跨模态对齐",
+      "explanation": "**CLIP训练流程**：\n\n**1. 数据准备**：\n- **规模**：4亿图像-文本对\n- **来源**：网络爬取（alt-text, 标题等）\n- **过滤**：去重、质量筛选、安全过滤\n- **多样性**：涵盖各种领域和语言\n\n**2. 模型架构**：\n```python\nclass CLIP(nn.Module):\n    def __init__(self):\n        self.image_encoder = ViT_or_ResNet()\n        self.text_encoder = Transformer()\n        self.temperature = nn.Parameter(torch.ones([]) * np.log(1/0.07))\n    \n    def forward(self, images, texts):\n        image_features = self.image_encoder(images)\n        text_features = self.text_encoder(texts)\n        \n        # 归一化\n        image_features = F.normalize(image_features)\n        text_features = F.normalize(text_features)\n        \n        return image_features, text_features\n```\n\n**3. 训练过程**：\n- **Batch Size**：32,768（非常大！）\n- **优化器**：AdamW\n- **学习率调度**：余弦退火\n- **数据增强**：只在图像侧（随机裁剪、翻转）\n\n**4. 对比损失**：\n```python\ndef clip_loss(image_features, text_features, temperature):\n    # 计算相似度\n    logits = (image_features @ text_features.T) * temperature.exp()\n    \n    # 标签：对角线为正样本\n    labels = torch.arange(len(logits))\n    \n    # 双向损失\n    loss_i = F.cross_entropy(logits, labels)\n    loss_t = F.cross_entropy(logits.T, labels)\n    \n    return (loss_i + loss_t) / 2\n```\n\n**5. 训练策略**：\n- **预训练阶段**：4亿数据，多轮训练\n- **无微调**：直接零样本评估\n- **分布式训练**：多GPU/TPU并行\n\n**6. 关键设计**：\n- **大batch size**：提供丰富负样本\n- **简单增强**：避免破坏文本对应关系\n- **温度学习**：自适应对比强度\n- **对称优化**：图文双向对齐"
+    }
+  ]
+}

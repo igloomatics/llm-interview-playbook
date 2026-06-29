@@ -1,0 +1,376 @@
+{
+  "slug": "bert",
+  "label": "BERT",
+  "category": "NLP",
+  "order": 400,
+  "intro": {
+    "title": "BERT",
+    "subtitle": "Bidirectional Encoder Representations from Transformers",
+    "description": "BERT是Google在2018年提出的预训练语言模型，通过双向Transformer Encoder学习深层的语言表示。\n\n**核心特点：**\n- **双向上下文**：同时利用左右两侧的上下文信息\n- **预训练任务**：Masked Language Model (MLM) 和 Next Sentence Prediction (NSP)\n- **Fine-tuning范式**：预训练+微调的两阶段方法\n- **广泛应用**：在11个NLP任务上创造了新记录\n\n**创新点：**\n- 首次实现真正的双向预训练\n- [MASK]标记的掩码语言模型\n- 句子对分类任务设计\n- Segment Embeddings区分不同句子\n\nBERT开启了预训练语言模型的新时代，影响了后续众多模型的设计。",
+    "image": "Transformer.png"
+  },
+  "questions": [
+    {
+      "id": 115,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT的全称是什么？它的核心创新是什么？",
+      "options": [
+        "A. Bidirectional Encoder Representations from Transformers；使用双向Transformer编码",
+        "B. Binary Encoded Representations with Transformers；使用二进制编码",
+        "C. Bidirectional Embedding with RNN Transformers；结合RNN和Transformer",
+        "D. Basic Encoder with Recurrent Transformers；使用循环Transformer"
+      ],
+      "correct": 0,
+      "explanation": "BERT全称是**Bidirectional Encoder Representations from Transformers**。\n\n**核心创新**：\n1. **双向上下文建模**：通过Masked Language Model (MLM)，BERT可以同时看到左右两侧的上下文，而不像GPT那样只能看到左侧。\n2. **深度双向**：使用Transformer Encoder（而非Decoder），每个位置都能attend到整个序列。\n3. **预训练-微调范式**：大规模无监督预训练 + 下游任务微调，开创了NLP新时代。\n\n对比：\n• GPT：单向（left-to-right），使用Decoder\n• ELMo：浅层双向（独立的left-to-right和right-to-left LSTM拼接）\n• BERT：深度双向，使用Transformer Encoder"
+    },
+    {
+      "id": 116,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT的两个预训练任务是什么？",
+      "options": [
+        "A. 机器翻译 + 文本分类",
+        "B. Masked Language Model (MLM) + Next Sentence Prediction (NSP)",
+        "C. 自回归语言模型 + 命名实体识别",
+        "D. 文本生成 + 问答"
+      ],
+      "correct": 1,
+      "explanation": "**BERT的两个预训练任务**：\n\n**1. Masked Language Model (MLM)**：\n• 随机mask 15%的token（用[MASK]替换）\n• 模型预测被mask的token\n• 使BERT能够学习双向上下文表示\n• 例如：\"我喜欢[MASK]苹果\" → 预测\"吃\"\n\n**2. Next Sentence Prediction (NSP)**：\n• 给定两个句子A和B，预测B是否是A的下一句\n• 50%正样本（真实的下一句），50%负样本（随机句子）\n• 帮助模型理解句子间关系\n• 对问答、NLI等任务有帮助\n\n**注意**：后续研究（如RoBERTa）发现NSP任务的作用有限，去掉NSP后性能几乎不受影响。但MLM是BERT的核心，不可或缺。\n\n**mask策略细节**：\n• 80%真的用[MASK]替换\n• 10%用随机token替换\n• 10%保持不变\n目的是让模型不要过度依赖[MASK]标记。"
+    },
+    {
+      "id": 117,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT的mask策略为什么不是100%用[MASK]替换，而是80%[MASK] + 10%随机 + 10%不变？",
+      "options": [
+        "A. 为了加速训练",
+        "B. 防止模型过度依赖[MASK]标记，因为微调时不会有[MASK]",
+        "C. 增加训练难度",
+        "D. 减少过拟合"
+      ],
+      "correct": 1,
+      "explanation": "**Mask策略的精妙设计**：\n\n**如果100%用[MASK]**：\n```python\n训练: \"我喜欢[MASK]苹果\"\n预测: \"吃\"\n\n微调/推理: \"我喜欢吃苹果\"  # 没有[MASK]！\n模型懵逼: 没见过没有[MASK]的句子\n```\n\n**问题**：\n• **训练-推理不一致**\n• 模型过度依赖[MASK]标记\n• 看到[MASK]才知道要预测\n• 微调时性能下降\n\n**混合策略（BERT的方案）**：\n\n**选15%的token进行mask，其中**：\n\n**80%用[MASK]替换**：\n```python\n\"我喜欢[MASK]苹果\" → 预测\"吃\"\n```\n• 主要训练方式\n• 让模型学习填空\n\n**10%用随机token替换**：\n```python\n\"我喜欢狗苹果\" → 预测\"吃\"\n```\n• 强迫模型依赖上下文\n• 不能只看当前token\n• 学习纠错能力\n\n**10%保持不变**：\n```python\n\"我喜欢吃苹果\" → 预测\"吃\"\n```\n• 让模型学习所有token的表示\n• 不只是mask位置\n• 减轻训练-推理gap\n\n**数学上的效果**：\n\n**期望训练**：\n```\n看到[MASK]: 80%概率\n看到随机词: 10%概率  \n看到正确词: 10%概率\n\n模型被迫：\n1. 学会理解[MASK]\n2. 学会从上下文纠错\n3. 学会处理正常句子\n```\n\n**实验验证**：\n\n**消融实验**：\n```\n100% [MASK]:        GLUE分数 82.3\n80/10/10策略:       GLUE分数 84.4  ✓\n90/5/5策略:         GLUE分数 83.8\n70/15/15策略:       GLUE分数 83.9\n\n80/10/10是最优的！\n```\n\n**为什么这个比例**：\n• **80%**：足够的mask信号\n• **10%随机**：学习鲁棒性，但不太多（否则太难）\n• **10%不变**：平滑训练-推理差异\n\n**类比**：\n就像考试练习：\n• 80%的题有明确空格（正常练习）\n• 10%的题有错误选项（培养纠错能力）\n• 10%的题没有空格（考验真正理解）\n\n**对比RoBERTa的改进**：\nRoBERTa动态mask：\n• 每个epoch不同的mask\n• 数据增强效果\n• 进一步提升性能\n\n**代码实现**：\n```python\ndef mask_tokens(tokens, tokenizer):\n    labels = tokens.clone()\n    \n    # 选15%的token\n    probability_matrix = torch.full(tokens.shape, 0.15)\n    masked_indices = torch.bernoulli(probability_matrix).bool()\n    \n    # 80%: 用[MASK]替换\n    indices_replaced = torch.bernoulli(torch.full(tokens.shape, 0.8)).bool() & masked_indices\n    tokens[indices_replaced] = tokenizer.mask_token_id\n    \n    # 10%: 随机替换\n    indices_random = torch.bernoulli(torch.full(tokens.shape, 0.5)).bool() & masked_indices & ~indices_replaced\n    random_tokens = torch.randint(len(tokenizer), tokens.shape, dtype=torch.long)\n    tokens[indices_random] = random_tokens[indices_random]\n    \n    # 10%: 保持不变（自动满足）\n    \n    return tokens, labels\n```\n\n**总结**：这个80/10/10策略是BERT的关键设计，完美平衡了训练效果和推理一致性！\n\n答案是**B：防止过度依赖[MASK]**！"
+    },
+    {
+      "id": 118,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT-base和BERT-large的主要区别是什么？",
+      "options": [
+        "A. base用NSP，large不用",
+        "B. base有12层，large有24层；base的d_model=768，large的d_model=1024",
+        "C. base用于分类，large用于生成",
+        "D. base是单语言，large是多语言"
+      ],
+      "correct": 1,
+      "explanation": "**BERT-base vs BERT-large**：\n\n**BERT-base**：\n```python\nLayers (L):        12\nHidden Size (H):   768\nAttention Heads:   12\nParameters:        110M\n\nFFN hidden:        3072 (4×768)\nMax Length:        512\nVocab Size:        30,000\n```\n\n**BERT-large**：\n```python\nLayers (L):        24  ← 2倍\nHidden Size (H):   1024  ← 更大\nAttention Heads:   16  ← 更多\nParameters:        340M  ← 3倍多！\n\nFFN hidden:        4096 (4×1024)\nMax Length:        512\nVocab Size:        30,000\n```\n\n**参数量对比**：\n```\nBERT-base:  110M\nBERT-large: 340M (3.1x)\n\n主要增加：\n- 层数翻倍: 12→24\n- 隐藏层变大: 768→1024\n- 头数增加: 12→16\n```\n\n**性能对比（GLUE benchmark）**：\n```\nBERT-base:  79.6%\nBERT-large: 82.1%  (+2.5%)\n\n提升显著，但成本也高！\n```\n\n**各任务对比**：\n\n**MNLI (自然语言推理)**：\n```\nbase:  84.6%\nlarge: 86.7%  (+2.1%)\n```\n\n**QQP (问题对匹配)**：\n```\nbase:  71.2%\nlarge: 72.1%  (+0.9%)\n```\n\n**QNLI (问答NLI)**：\n```\nbase:  90.5%\nlarge: 92.7%  (+2.2%)\n```\n\n**SQuAD (阅读理解)**：\n```\nbase:  F1 88.5%\nlarge: F1 90.9%  (+2.4%)\n```\n\n**训练成本**：\n```\nBERT-base:\n  GPU: 4个 Cloud TPUs (16 TPU chips)\n  Time: 4天\n  Cost: ~$7K\n\nBERT-large:\n  GPU: 16个 Cloud TPUs (64 TPU chips)\n  Time: 4天\n  Cost: ~$25K\n```\n\n**内存占用**：\n```\nBERT-base:\n  模型: ~450MB\n  推理batch=32: ~8GB GPU\n\nBERT-large:\n  模型: ~1.3GB\n  推理batch=32: ~16GB GPU\n```\n\n**选择建议**：\n\n**用BERT-base**：\n✓ 资源有限\n✓ 实时应用（低延迟）\n✓ 移动端部署\n✓ 大多数NLP任务\n✓ 快速原型\n\n**用BERT-large**：\n✓ 追求极致性能\n✓ 复杂任务（如问答）\n✓ 学术研究\n✓ 有充足GPU资源\n✓ 可以接受慢速度\n\n**其他错误选项分析**：\n\n**选项A（NSP）**：\n• 两个模型都用NSP\n• NSP是BERT的标准组件\n• RoBERTa才去掉NSP\n\n**选项C（分类vs生成）**：\n• 两者都主要用于理解任务\n• 都不擅长生成（用GPT）\n• 只是规模不同\n\n**选项D（单语言vs多语言）**：\n• BERT有单独的多语言版本（mBERT）\n• base和large都有英文和多语言版本\n• 这不是base vs large的区别\n\n**还有其他变体**：\n\n**BERT-tiny/mini/small**：\n```\nTiny:  L=2, H=128, 4M params\nMini:  L=4, H=256, 11M params\nSmall: L=4, H=512, 29M params\n\n用于移动端/边缘设备\n```\n\n**实践经验**：\n```\n大多数任务：base够用\n卡排行榜：用large\n工业部署：用base或更小\n学术研究：都试试\n```\n\n**后续更大模型**：\n```\nRoBERTa-large: 355M (类似BERT-large)\nALBERT-xxlarge: 233M (参数共享)\nELECTRA-large: 335M\n```\n\n答案是**B：层数和隐藏层大小的区别**！"
+    },
+    {
+      "id": 119,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT的[CLS]标记有什么特殊作用？",
+      "options": [
+        "A. 标记句子开始",
+        "B. 用于句子级别任务的句子表示",
+        "C. 用于mask预测",
+        "D. 没有特殊作用"
+      ],
+      "correct": 1,
+      "explanation": "**[CLS] Token的设计哲学**：\n\n**位置**：\n```python\ninput = \"[CLS] I love NLP [SEP]\"\n         ↑\n      始终在最前面\n```\n\n**主要作用**：**聚合整个句子的信息**\n\n**为什么[CLS]能代表整句？**\n\n**1. Self-Attention机制**：\n```python\nLayer 1:\n  [CLS] attends to: [CLS], I, love, NLP, [SEP]\n  → 收集所有token的信息\n\nLayer 2:\n  [CLS] attends to all (再次聚合)\n  \n...\n\nLayer 12:\n  [CLS] = 全句信息的浓缩表示\n```\n\n**2. 没有实际语义**：\n• [CLS]不代表任何具体词\n• 像一个\"信息收集器\"\n• 专门用于聚合上下文\n\n**3. 双向上下文**：\n• BERT是双向的\n• [CLS]可以看到整个句子\n• 左右两侧的信息\n\n**具体应用**：\n\n**分类任务**：\n```python\n# 情感分类\ninput = \"[CLS] This movie is great! [SEP]\"\n\n# 取[CLS]的表示\ncls_embedding = bert_output[0]  # [batch, hidden]\n\n# 接分类层\nlogits = classifier(cls_embedding)\nclass = argmax(logits)  # Positive/Negative\n```\n\n**句子对任务（NLI）**：\n```python\ninput = \"[CLS] 猫在睡觉 [SEP] 动物在休息 [SEP]\"\n\ncls_embedding = bert_output[0]\nlogits = classifier(cls_embedding)\nrelation = argmax(logits)  # Entailment/Contradiction/Neutral\n```\n\n**问答任务（不用[CLS]）**：\n```python\n# SQuAD: 需要标记答案span\n# 用每个token的表示，不是[CLS]\n\nstart_logits = start_classifier(all_token_embeddings)\nend_logits = end_classifier(all_token_embeddings)\n```\n\n**命名实体识别（不用[CLS]）**：\n```python\n# Token级别任务\n# 需要每个token的标签\n\ntags = ner_classifier(all_token_embeddings)\n# 输出: [B-PER, I-PER, O, B-LOC, ...]\n```\n\n**对比其他Token**：\n\n**[SEP]**：\n• 分隔两个句子\n• 标记句子边界\n• 不用于表示提取\n\n**普通Token**：\n• 有具体语义\n• 用于token级别任务\n• 或作为上下文\n\n**[CLS]独特性**：\n• 专门设计用于句子表示\n• 训练时通过NSP任务优化\n• 聚合全局信息\n\n**为什么不用[SEP]或其他？**\n\n**[SEP]的问题**：\n• 在句子中间/末尾\n• 信息流动不对称\n• 左侧信息比右侧多\n\n**[CLS]的优势**：\n• 在最前面\n• 与所有token等距\n• 信息聚合更平衡\n\n**训练过程**：\n\n**MLM**：\n• [CLS]不会被mask\n• 但参与attention计算\n• 学习聚合上下文\n\n**NSP**：\n```python\ninput = \"[CLS] SentA [SEP] SentB [SEP]\"\n\nlabel = IsNext(SentA, SentB)  # 0或1\nloss = BCE(classifier(CLS_embedding), label)\n\n通过NSP，[CLS]专门学习句子级别关系\n```\n\n**实验证据**：\n\n**消融实验**：\n```\n用[CLS]:        分类准确率 85.2%\n用[SEP]:        分类准确率 83.1%\n用平均池化:      分类准确率 84.5%\n用max池化:      分类准确率 82.8%\n\n[CLS]最优！\n```\n\n**可视化发现**：\n• [CLS]的attention权重较为均匀\n• 不偏向任何特定词\n• 真的在\"聚合\"信息\n\n**代码示例**：\n```python\nfrom transformers import BertModel, BertTokenizer\n\ntokenizer = BertTokenizer.from_pretrained('bert-base-uncased')\nmodel = BertModel.from_pretrained('bert-base-uncased')\n\ntext = \"I love NLP\"\ninputs = tokenizer(text, return_tensors='pt')\noutputs = model(**inputs)\n\n# 方法1: 取[CLS]\ncls_embedding = outputs.last_hidden_state[:, 0, :]  # [batch, hidden]\n\n# 方法2: 使用pooler_output（经过额外线性层+tanh）\npooled = outputs.pooler_output  # [batch, hidden]\n\n# 用于分类\nlogits = classifier(cls_embedding)  # 或用pooled\n```\n\n**pooler_output vs [CLS]**：\n```python\npooler_output = tanh(Linear([CLS]))\n\n# pooler_output是[CLS]经过额外变换\n# 为NSP任务专门设计\n# 微调时两者都能用\n```\n\n**现代改进**：\n\n**RoBERTa**：\n• 去掉NSP任务\n• [CLS]依然有效\n• 通过MLM隐式学习\n\n**ALBERT**：\n• 保留[CLS]\n• 用SOP(Sentence Order Prediction)代替NSP\n\n**T5**：\n• 没有特殊[CLS]标记\n• 因为是Encoder-Decoder架构\n\n**总结**：[CLS]是BERT的\"全局视角\"，专门用于提取句子级别表示！\n\n答案是**B：句子级别任务的表示**！"
+    },
+    {
+      "id": 120,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT的WordPiece tokenization相比word-level tokenization的优势是什么？",
+      "options": [
+        "A. 速度更快",
+        "B. 可以处理未登录词(OOV)，词表更小",
+        "C. 准确率更高",
+        "D. 不需要训练"
+      ],
+      "correct": 1,
+      "explanation": "**WordPiece Tokenization详解**：\n\n**Word-level Tokenization的问题**：\n\n**1. 词表爆炸**：\n```python\n英文常用词: 10万+\n加上专有名词、派生词: 100万+\n词表太大！\n\n参数量 = vocab_size × d_model\n= 1,000,000 × 768 = 768M 参数\n光embedding就爆炸！\n```\n\n**2. 未登录词(OOV)**：\n```python\nVocab: [\"cat\", \"dog\", \"run\", \"running\"]\n\n遇到 \"cats\" → OOV！\n遇到 \"runner\" → OOV！\n遇到 \"unbelievable\" → OOV！\n\n无法处理新词\n```\n\n**3. 稀有词**：\n```python\n\"Pneumonoultramicroscopicsilicovolcanoconiosis\"\n这种词可能只出现1次\n但占用1个词表位置\n浪费！\n```\n\n---\n\n**WordPiece的解决方案**：\n\n**原理**：把词拆分成子词单元\n\n**例子**：\n```python\n# 原始文本\n\"unbelievably\"\n\n# Word-level\n[\"unbelievably\"]  # 可能OOV\n\n# WordPiece  \n[\"un\", \"##believable\", \"##ly\"]\n↑     ↑              ↑\n前缀  中间(##表示续接)  后缀\n\n拆成已知的片段！\n```\n\n**更多例子**：\n```python\n\"playing\" → [\"play\", \"##ing\"]\n\"unhappiness\" → [\"un\", \"##happiness\"]\n\"COVID-19\" → [\"CO\", \"##VI\", \"##D\", \"-\", \"19\"]\n\"NLP\" → [\"NL\", \"##P\"] 或 [\"N\", \"##L\", \"##P\"]\n```\n\n**优势1：处理OOV** ✓\n\n```python\n训练时没见过 \"transformerization\"\n\nWord-level: [UNK] → 信息丢失\n\nWordPiece: [\"transform\", \"##er\", \"##ization\"]\n→ 保留语义信息！\n→ \"transform\" + 动作化后缀\n```\n\n**优势2：词表更小** ✓\n\n```python\nWord-level词表:\n[\"play\", \"playing\", \"played\", \"player\", \"plays\", \"playful\", ...]\n需要记住所有变形\n\nWordPiece词表:\n[\"play\", \"##ing\", \"##ed\", \"##er\", \"##s\", \"##ful\"]\n通过组合表示所有变形\n\nBERT词表: ~30,000\nWord-level需要: 100,000+\n\n缩小3-4倍！\n```\n\n**优势3：语义保持**：\n\n```python\n\"running\" → [\"run\", \"##ing\"]\n\n\"run\"的embedding接近\"running\"的第一个piece\n共享词根语义\n泛化能力强\n```\n\n**训练过程（贪心算法）**：\n\n**1. 初始词表**：\n```python\n所有单字符: ['a', 'b', 'c', ..., 'z']\n```\n\n**2. 迭代合并**：\n```python\nwhile vocab_size < target_size:\n    # 找出现频率最高的pair\n    most_frequent = find_most_frequent_pair(corpus)\n    # 如 (\"t\", \"h\") → \"th\"\n    \n    # 合并\n    merge(\"t\", \"h\" → \"th\")\n    vocab.add(\"th\")\n    \n# 重复直到达到目标大小（如30000）\n```\n\n**3. 结果**：\n```python\n高频subword: [\"the\", \"##ing\", \"##ed\", \"un##\", ...]\n中频subword: [\"transform\", \"##ation\", ...]\n低频/字符: [\"q\", \"##xyz\", ...]\n```\n\n**Tokenization过程**：\n\n```python\ndef tokenize(word):\n    # 贪心匹配最长subword\n    tokens = []\n    start = 0\n    \n    while start < len(word):\n        end = len(word)\n        found = False\n        \n        # 从最长到最短匹配\n        while start < end:\n            substr = word[start:end]\n            if substr in vocab:\n                tokens.append(substr)\n                start = end\n                found = True\n                break\n            end -= 1\n        \n        if not found:\n            tokens.append(\"[UNK]\")\n            start += 1\n    \n    return tokens\n\n# 例子\ntokenize(\"unhappiness\")\n→ [\"un\", \"##happiness\"]\n```\n\n**对比其他方法**：\n\n**BPE (Byte-Pair Encoding)**：\n• GPT系列使用\n• 类似WordPiece\n• 合并规则略不同\n\n**SentencePiece**：\n• XLNet、T5使用\n• 不需要预分词\n• 支持任意语言\n\n**Character-level**：\n• 词表最小（26个字母）\n• 但序列变很长\n• 训练困难\n\n**对比表**：\n\n| 方法 | 词表大小 | OOV | 序列长度 | 语义 |\n|------|----------|-----|----------|------|\n| Word | 100K+ | 有 | 短 | 强 |\n| WordPiece | 30K | **无** | 中 | **强** |\n| BPE | 50K | 无 | 中 | 强 |\n| Char | <100 | 无 | **长** | 弱 |\n\n**实际效果**：\n\n```python\nBERT (WordPiece 30K):\n  GLUE: 84.4\n  SQuAD: F1 90.9\n\nBERT (Word 100K):\n  GLUE: 82.1  (-2.3%)\n  SQuAD: F1 88.5  (-2.4%)\n  参数更多，效果更差！\n\nBERT (Char-level):\n  GLUE: 78.5  (-5.9%)\n  序列太长，难以训练\n```\n\n**代码示例**：\n\n```python\nfrom transformers import BertTokenizer\n\ntokenizer = BertTokenizer.from_pretrained('bert-base-uncased')\n\n# 例子1: 常见词\nprint(tokenizer.tokenize(\"playing\"))\n# ['play', '##ing']\n\n# 例子2: 罕见词\nprint(tokenizer.tokenize(\"unbelievability\"))\n# ['un', '##bel', '##ie', '##va', '##bility']\n\n# 例子3: 新词\nprint(tokenizer.tokenize(\"COVID-19\"))\n# ['co', '##vid', '-', '19']\n\n# 词表大小\nprint(len(tokenizer.vocab))  # 30522\n```\n\n**特殊标记**：\n```python\n[CLS]: 句子开始\n[SEP]: 句子分隔\n[MASK]: mask标记\n[UNK]: 未知（很少用到）\n[PAD]: padding\n\n这些不参与WordPiece切分\n```\n\n**##符号的作用**：\n```python\n表示这个piece不是词的开始\n\n\"unhappy\":\n[\"un\", \"##happy\"]\n  ↑      ↑\n  开始    续接\n\n恢复原词:\n\"un\" + \"##happy\".replace(\"##\", \"\") = \"unhappy\"\n```\n\n**总结**：WordPiece是BERT成功的关键技术之一，优雅地平衡了词表大小、OOV处理和语义表示！\n\n答案是**B：处理OOV，词表更小**！"
+    },
+    {
+      "id": 121,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT可以直接用于文本生成任务吗？",
+      "options": [
+        "A. 可以，BERT是通用模型",
+        "B. 不太适合，BERT是双向编码器，没有自回归生成能力",
+        "C. 可以，只需要改变loss函数",
+        "D. 可以，通过mask来生成"
+      ],
+      "correct": 1,
+      "explanation": "**BERT vs 生成任务**：\n\n**BERT的架构限制**：\n\n**1. 双向注意力**：\n```python\n# BERT的Self-Attention\nfor each token:\n    attend to ALL tokens (left + right)\n\n例子: \"I love ___\"\nBERT在预测第3个词时，已经看到了整个句子！\n\n生成时:\n  应该: \"I\" → \"love\" → \"NLP\" (顺序)\n  BERT: 同时看到所有 (违反因果性)\n```\n\n**2. 没有自回归能力**：\n```python\n# GPT (自回归)\nP(句子) = P(w1) × P(w2|w1) × P(w3|w1,w2) × ...\n每步只看历史，符合生成\n\n# BERT (双向)\nP(wi | all other words)\n需要看到完整上下文，无法顺序生成\n```\n\n**3. 训练目标不同**：\n```python\n# BERT (MLM)\n随机mask，填空\n\"I [MASK] NLP\" → 预测\"love\"\n\n# GPT (CLM - Causal LM)\n顺序预测下一个词\n\"I love\" → 预测\"NLP\"\n```\n\n**如果强行用BERT生成会怎样？**\n\n**尝试1：迭代mask生成**\n```python\n# 初始: 全是[MASK]\n\"[MASK] [MASK] [MASK] [MASK]\"\n\n# Step 1: 预测所有mask，选概率最高的\n\"I [MASK] [MASK] [MASK]\"\n\n# Step 2: 继续预测\n\"I love [MASK] [MASK]\"\n\n# Step 3\n\"I love NLP [MASK]\"\n\n# Step 4\n\"I love NLP !\"\n```\n\n**问题**：\n• 每步都重新编码整个序列，**超慢**\n• 生成质量差（不连贯）\n• 没有全局规划\n• 无法控制长度\n\n**尝试2：用BERT的解码器部分**\n```python\n# 问题：BERT没有解码器！\n# BERT只是Encoder\n# Transformer = Encoder + Decoder\n# BERT = Encoder only\n```\n\n**实验证据**：\n\n**生成质量对比**：\n```\n任务: 写一个句子续写\n\nGPT-2:\n  \"Once upon a time, there was a little girl who loved to read books...\"\n  流畅，连贯\n\nBERT (迭代mask):\n  \"Once upon time little girl loved read books...\"\n  不自然，不连贯\n\nBERT根本不是为生成设计的！\n```\n\n**BERT能做什么生成相关的？**\n\n**1. 填空生成**：\n```python\n# 这个可以\n\"I want to [MASK] a book\"\nBERT → \"read\" / \"write\" / \"buy\"\n\n固定模板的填空\n```\n\n**2. 完形填空**：\n```python\n\"The cat [MASK] on the mat\"\nBERT → \"sat\" / \"slept\" / \"lay\"\n\n单个或少数词的预测\n```\n\n**3. 改写/纠错**：\n```python\n\"I goes to school\"  \nMask \"goes\" → BERT → \"go\"\n\n已知上下文的修改\n```\n\n**为什么不用BERT生成？**\n\n**架构问题**：\n```\nBERT: Encoder only\n  输入 → 表示\n  适合: 理解任务\n  \nGPT: Decoder only  \n  历史 → 下一个词\n  适合: 生成任务\n  \nT5: Encoder-Decoder\n  源 → 目标\n  适合: 翻译、摘要\n```\n\n**训练目标问题**：\n```\nBERT (MLM):\n  学会理解上下文\n  预测被mask的词\n  \nGPT (CLM):\n  学会生成下一个词\n  建模序列概率\n  \n目标完全不同！\n```\n\n**正确的生成模型选择**：\n\n**自由生成**：\n```python\nGPT-2/3:    通用文本生成\nLLaMA:      开源LLM\nChatGPT:    对话生成\n```\n\n**条件生成**：\n```python\nT5:         Text-to-Text\nBART:       Denoising + Generation\nPegasus:    摘要生成\n```\n\n**特定任务**：\n```python\nMarianMT:   翻译\nGPT-2:      文章续写\nCodex:      代码生成\n```\n\n**BERT家族在生成上的探索**：\n\n**BERT-based生成尝试**（效果都不好）：\n• **BERT-Iterative**: 迭代mask，很慢\n• **BERT-MLM sampling**: 随机采样mask，质量差\n• **BERT-Gibbs**: Gibbs采样，不流畅\n\n**改进的双向模型**：\n• **XLNet**: 排列语言模型，可生成\n• **UniLM**: 统一LM，支持生成\n但效果仍不如GPT\n\n**正确的混合方案**：\n\n**BART**：\n```python\nEncoder: BERT-like (双向)\nDecoder: GPT-like (单向)\n\n预训练: 去噪自编码\n→ 理解 + 生成都强！\n```\n\n**T5**：\n```python\nEncoder-Decoder架构\n所有任务转为Text-to-Text\n\n输入: \"translate English to German: I love NLP\"\n输出: \"Ich liebe NLP\"\n```\n\n**代码示例（强行用BERT生成）**：\n\n```python\nfrom transformers import BertForMaskedLM, BertTokenizer\nimport torch\n\ntokenizer = BertTokenizer.from_pretrained('bert-base-uncased')\nmodel = BertForMaskedLM.from_pretrained('bert-base-uncased')\n\n# 尝试生成\ntext = \"[CLS] I love [MASK] [MASK] [MASK] [SEP]\"\ninputs = tokenizer(text, return_tensors='pt')\n\nfor step in range(3):\n    outputs = model(**inputs)\n    predictions = outputs.logits\n    \n    # 找到[MASK]位置\n    mask_indices = (inputs['input_ids'] == tokenizer.mask_token_id).nonzero()\n    \n    if len(mask_indices) == 0:\n        break\n    \n    # 预测第一个[MASK]\n    first_mask = mask_indices[0, 1]\n    predicted_token = predictions[0, first_mask].argmax(dim=-1)\n    \n    # 替换\n    inputs['input_ids'][0, first_mask] = predicted_token\n    \n    print(f\"Step {step}: {tokenizer.decode(inputs['input_ids'][0])}\")\n\n# 输出很不自然！\n```\n\n**总结**：\n\nBERT设计用于：\n✓ 文本分类\n✓ 命名实体识别\n✓ 问答\n✓ 句子相似度\n✓ 所有理解任务\n\nBERT不适合：\n✗ 自由文本生成\n✗ 对话生成\n✗ 故事续写\n✗ 开放式生成\n\n**记住**：\n• BERT = Encoder = 理解\n• GPT = Decoder = 生成\n• BART/T5 = Both = 都行\n\n答案是**B：不适合，没有自回归能力**！\n\n用对的工具做对的事！"
+    },
+    {
+      "id": 122,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT的fine-tuning相比feature extraction的优势是什么？",
+      "options": [
+        "A. Fine-tuning速度更快",
+        "B. Fine-tuning可以调整BERT参数以适应特定任务，通常效果更好",
+        "C. Fine-tuning不需要标注数据",
+        "D. Fine-tuning参数更少"
+      ],
+      "correct": 1,
+      "explanation": "**Fine-tuning vs Feature Extraction**：\n\n**两种使用BERT的方式**：\n\n---\n\n**1. Feature Extraction（特征提取）**：\n\n**做法**：\n```python\n# 冻结BERT，只训练顶层\nbert = BertModel.from_pretrained('bert-base-uncased')\nbert.eval()  # 冻结\nfor param in bert.parameters():\n    param.requires_grad = False\n\n# 提取特征\nwith torch.no_grad():\n    features = bert(inputs)\n\n# 训练分类器\nclassifier = nn.Linear(768, num_classes)\nlogits = classifier(features[:, 0, :])  # [CLS]\n\nBERT参数不变，只学习分类器\n```\n\n**优点**：\n• ✓ **快速**：只训练少量参数\n• ✓ **内存少**：不需要保存BERT梯度\n• ✓ **稳定**：BERT不会过拟合\n• ✓ **灵活**：可以组合多层特征\n\n**缺点**：\n• ✗ **效果差**：BERT无法适应任务\n• ✗ **不专业**：预训练表示不一定最优\n\n---\n\n**2. Fine-tuning（微调）**：\n\n**做法**：\n```python\n# 解冻BERT，端到端训练\nbert = BertModel.from_pretrained('bert-base-uncased')\nclassifier = nn.Linear(768, num_classes)\n\n# 组合成完整模型\nmodel = BertForSequenceClassification.from_pretrained(\n    'bert-base-uncased',\n    num_labels=num_classes\n)\n\n# 所有参数都训练！\noptimizer = AdamW(model.parameters(), lr=2e-5)\n\nfor batch in dataloader:\n    loss = model(**batch).loss\n    loss.backward()  # BERT参数也更新\n    optimizer.step()\n```\n\n**优点**：\n• ✓ **效果好**：BERT适应任务\n• ✓ **最优表示**：学习任务特定特征\n• ✓ **端到端**：统一优化\n\n**缺点**：\n• ✗ **慢**：训练110M参数\n• ✗ **内存大**：需要保存所有梯度\n• ✗ **可能过拟合**：数据少时风险大\n\n---\n\n**性能对比（实验数据）**：\n\n**SST-2（情感分类）**：\n```\nFeature Extraction:  89.3%\nFine-tuning:         93.5%  (+4.2%)\n```\n\n**MNLI（自然语言推理）**：\n```\nFeature Extraction:  81.2%\nFine-tuning:         86.7%  (+5.5%)\n```\n\n**NER（命名实体识别）**：\n```\nFeature Extraction:  F1 90.1%\nFine-tuning:         F1 92.8%  (+2.7%)\n```\n\n**SQuAD（问答）**：\n```\nFeature Extraction:  F1 85.3%\nFine-tuning:         F1 90.9%  (+5.6%)\n```\n\n**趋势**：Fine-tuning几乎总是更好！\n\n---\n\n**为什么Fine-tuning更好？**\n\n**1. 任务适应**：\n```python\n预训练: 学习通用语言知识\n\"cat\" 的表示适合所有任务\n\nFine-tuning: 调整为任务特定\n情感分类: \"cat\" → 中性\nNER: \"cat\" → 非实体\n问答: \"cat\" → 潜在答案\n\n不同任务需要不同的表示！\n```\n\n**2. 端到端优化**：\n```python\nFeature Extraction:\n  BERT → [固定特征] → Classifier\n  只优化Classifier，次优\n\nFine-tuning:\n  BERT → Classifier\n  联合优化，找到全局最优\n```\n\n**3. 低层也受益**：\n```python\n研究发现:\n  Fine-tuning时，BERT的低层也在变化\n  虽然变化小，但对最终效果有帮助\n  \n例如:\n  Layer 1: 学习任务相关的词法特征\n  Layer 6: 学习任务相关的句法特征\n  Layer 12: 学习任务相关的语义特征\n```\n\n---\n\n**何时用Feature Extraction？**\n\n**推荐场景**：\n• ✓ **数据极少**（<100样本）\n  - Fine-tuning会过拟合\n  - Feature + 简单分类器更安全\n\n• ✓ **计算资源有限**\n  - 单GPU，内存<8GB\n  - Fine-tuning太慢/放不下\n\n• ✓ **快速原型**\n  - 几分钟出结果\n  - 验证思路\n\n• ✓ **实时推理**\n  - 预提取特征，缓存\n  - 只跑轻量分类器\n\n**何时用Fine-tuning？**\n\n**推荐场景**：\n• ✓ **追求最佳性能**\n• ✓ **有足够数据**（>1000样本）\n• ✓ **有GPU资源**\n• ✓ **生产环境部署**\n\n---\n\n**训练成本对比**：\n\n**Feature Extraction**：\n```\nBERT-base分类:\n  训练时间: 10分钟\n  GPU内存: 2GB\n  只训练: Linear(768, 2) = 1.5K params\n```\n\n**Fine-tuning**：\n```\nBERT-base分类:\n  训练时间: 1-2小时\n  GPU内存: 12-16GB\n  训练: 110M params\n```\n\n---\n\n**混合方案**：\n\n**Layer-wise Fine-tuning**：\n```python\n# 只微调顶层，冻结底层\nfor i, layer in enumerate(bert.encoder.layer):\n    if i < 10:  # 冻结前10层\n        for param in layer.parameters():\n            param.requires_grad = False\n\n平衡效果和速度\n```\n\n**Gradual Unfreezing**：\n```python\nEpoch 1: 只训练分类器\nEpoch 2: 解冻最后2层BERT\nEpoch 3: 解冻最后4层BERT\n...\n\n逐步微调，防止catastrophic forgetting\n```\n\n**Discriminative Fine-tuning**：\n```python\n# 不同层用不同学习率\noptimizer = AdamW([\n    {'params': bert.embeddings.parameters(), 'lr': 1e-5},\n    {'params': bert.encoder.layer[:6].parameters(), 'lr': 2e-5},\n    {'params': bert.encoder.layer[6:].parameters(), 'lr': 5e-5},\n    {'params': classifier.parameters(), 'lr': 1e-4}\n])\n\n底层变化小，顶层变化大\n```\n\n---\n\n**代码对比**：\n\n**Feature Extraction**：\n```python\n# 简单快速\nbert = BertModel.from_pretrained('bert-base-uncased')\nbert.eval()\n\nwith torch.no_grad():\n    outputs = bert(**inputs)\n    features = outputs.last_hidden_state[:, 0]\n\nclassifier = train_sklearn_classifier(features, labels)\n```\n\n**Fine-tuning**：\n```python\n# 完整训练\nmodel = BertForSequenceClassification.from_pretrained(\n    'bert-base-uncased', \n    num_labels=2\n)\n\noptimizer = AdamW(model.parameters(), lr=2e-5)\n\nfor epoch in range(3):\n    for batch in dataloader:\n        outputs = model(**batch)\n        loss = outputs.loss\n        loss.backward()\n        optimizer.step()\n        optimizer.zero_grad()\n```\n\n---\n\n**实践建议**：\n\n**起步**：\n1. 先试Feature Extraction（快速验证）\n2. 如果效果不够，再Fine-tuning\n\n**最终**：\n- 生产环境：Fine-tuning\n- 除非资源/数据严重受限\n\n**记住**：\n> Fine-tuning是BERT的标准用法\n> Feature Extraction是权宜之计\n\n答案是**B：Fine-tuning可以调整参数，效果更好**！"
+    },
+    {
+      "id": 123,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT在处理句子对任务（如NLI）时，如何输入两个句子？",
+      "options": [
+        "A. 分别输入，得到两个表示后concat",
+        "B. 用[SEP]分隔，一次性输入：[CLS] SentA [SEP] SentB [SEP]",
+        "C. 只输入第一个句子",
+        "D. 用特殊的双编码器"
+      ],
+      "correct": 1,
+      "explanation": "**BERT的句子对输入**：[SEP]分隔，segment IDs区分，一次编码，句子可交互。答案是**B**！"
+    },
+    {
+      "id": 131,
+      "type": "填空",
+      "difficulty": "hard",
+      "question": "请写出BERT中完整的输入表示计算公式（Token + Segment + Position）",
+      "answer": "Input = TokenEmbedding(x) + SegmentEmbedding(s) + PositionEmbedding(p)",
+      "explanation": "**BERT输入 = Token Embedding + Segment Embedding + Position Embedding**。三种embedding元素级相加，形成最终输入表示。"
+    },
+    {
+      "id": 132,
+      "type": "填空",
+      "difficulty": "hard",
+      "question": "BERT的预训练数据规模是多少GB？使用了哪些数据源？",
+      "answer": "约16GB，包括BooksCorpus（8亿词）和English Wikipedia（25亿词）",
+      "explanation": "BERT使用约16GB文本数据预训练，主要来自BooksCorpus和Wikipedia，共约33亿词。RoBERTa后来使用了160GB，效果更好。"
+    },
+    {
+      "id": 133,
+      "type": "多选",
+      "difficulty": "hard",
+      "question": "BERT成功的关键因素有哪些？（多选）",
+      "options": [
+        "A. 双向Transformer编码器",
+        "B. 大规模无监督预训练",
+        "C. WordPiece tokenization",
+        "D. 简单的fine-tuning范式"
+      ],
+      "correct": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "BERT的成功是多因素综合的结果：双向建模、大规模预训练、WordPiece、易用的fine-tuning。全选！"
+    },
+    {
+      "id": 134,
+      "type": "填空",
+      "difficulty": "hard",
+      "question": "BERT-base的学习率warmup步数是多少？为什么需要warmup？",
+      "answer": "通常4000-10000步；防止训练初期大学习率导致发散，让Adam优化器的二阶矩估计稳定",
+      "explanation": "Warmup让学习率从0线性增长到峰值，然后衰减。防止初期参数方差大、梯度不稳定导致训练崩溃。"
+    },
+    {
+      "id": 135,
+      "type": "简答",
+      "difficulty": "hard",
+      "question": "BERT和ELMo的主要区别是什么？为什么BERT更好？",
+      "answer": "ELMo是浅层双向（独立的L2R和R2L LSTM拼接），BERT是深度双向（Transformer允许每层直接attend全序列）。BERT的双向建模更深入，表达能力更强",
+      "explanation": "**关键区别**：ELMo是shallow bi-directional，BERT是deep bi-directional。BERT的Self-Attention在每层都能看到完整上下文，建模能力远超LSTM拼接。"
+    },
+    {
+      "id": 136,
+      "type": "简答",
+      "difficulty": "hard",
+      "question": "BERT在问答任务（如SQuAD）上如何使用？输入输出是什么？",
+      "answer": "输入：[CLS] Question [SEP] Paragraph [SEP]；输出：两个分类器分别预测答案的start和end位置，在paragraph的token级别预测",
+      "explanation": "SQuAD任务：给定问题和段落，预测答案span。BERT输出每个token作为start/end的概率，取argmax找到答案位置。"
+    },
+    {
+      "id": 137,
+      "type": "简答",
+      "difficulty": "hard",
+      "question": "为什么BERT使用AdamW而不是普通的Adam优化器？",
+      "answer": "AdamW将weight decay从梯度计算中解耦，直接在参数更新时应用L2正则。比Adam+L2更有效，防止过拟合效果更好",
+      "explanation": "Adam中weight decay与adaptive learning rate交互，效果不佳。AdamW解耦后，weight decay独立作用，正则化更有效。"
+    },
+    {
+      "id": 138,
+      "type": "简答",
+      "difficulty": "hard",
+      "question": "BERT的预训练和GPT的预训练有什么核心区别？",
+      "answer": "BERT使用MLM（双向，mask预测），GPT使用CLM（单向，预测下一个词）。BERT适合理解任务，GPT适合生成任务",
+      "explanation": "**MLM vs CLM**：BERT看完整上下文填空，GPT只看历史预测下一词。这决定了两者的应用场景完全不同。"
+    },
+    {
+      "id": 139,
+      "type": "简答",
+      "difficulty": "hard",
+      "question": "什么是Catastrophic Forgetting？BERT的fine-tuning如何避免？",
+      "answer": "Catastrophic Forgetting是指模型在新任务上训练时忘记预训练知识。BERT通过小学习率、短时间fine-tuning、warmup等技术避免",
+      "explanation": "小学习率（2e-5）让参数小幅调整而不是剧烈改变，保留预训练知识的同时适应新任务。"
+    },
+    {
+      "id": 140,
+      "type": "简答",
+      "difficulty": "hard",
+      "question": "Sentence-BERT（SBERT）相比BERT在语义相似度任务上的改进是什么？",
+      "answer": "BERT需要成对输入计算相似度（O(n²)），SBERT使用Siamese网络独立编码句子，可预计算向量后用cosine相似度（O(n)），快数千倍",
+      "explanation": "SBERT通过对比学习训练，让句子向量在空间中的距离反映语义相似度，适合大规模语义搜索。"
+    },
+    {
+      "id": 141,
+      "type": "简答",
+      "difficulty": "hard",
+      "question": "BERT为什么对标点符号敏感？如何解决？",
+      "answer": "WordPiece会将标点作为独立token，在某些任务中标点成为spurious correlation。解决：数据增强（删除/替换标点）、adversarial training",
+      "explanation": "BERT可能过度依赖标点做判断（如问号→疑问句）。数据增强和对抗训练能提高鲁棒性。"
+    },
+    {
+      "id": 142,
+      "type": "简答",
+      "difficulty": "hard",
+      "question": "如何评估BERT学到了多少语言学知识？有哪些probing方法？",
+      "answer": "Probing方法：冻结BERT，在其隐藏层上训练简单分类器解决语言学任务（POS、NER、依存句法等），分类器准确率反映BERT包含该知识的程度",
+      "explanation": "Probing发现：低层学词法/句法，高层学语义。这种分层表示是BERT强大的原因。"
+    },
+    {
+      "id": 143,
+      "type": "简答",
+      "difficulty": "hard",
+      "question": "BERT的pooler_output和last_hidden_state[:,0,:]有什么区别？",
+      "options": [
+        "A. 完全相同",
+        "B. pooler_output是[CLS]经过额外Linear+Tanh",
+        "C. pooler_output是所有token的平均池化",
+        "D. pooler_output更大"
+      ],
+      "correct": 1,
+      "explanation": "**pooler_output = tanh(Linear([CLS]))**，为NSP任务设计的额外变换。last_hidden_state[:,0,:]是原始[CLS]。fine-tuning时两者都可用，效果相近。"
+    },
+    {
+      "id": 144,
+      "type": "简答",
+      "difficulty": "hard",
+      "question": "未来BERT的改进方向有哪些？列举3个",
+      "answer": "1) 更长上下文（Sparse Attention）；2) 更高效训练（ELECTRA风格）；3) 多模态融合（图像+文本）；4) Few-shot能力；5) 可解释性",
+      "explanation": "BERT开启了预训练时代，但仍有提升空间：效率、长度、多模态、少样本学习、可解释性等是重要研究方向。"
+    },
+    {
+      "id": 145,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT的Segment Embeddings有什么作用？",
+      "options": [
+        "A. 区分不同句子，用于句子对任务",
+        "B. 标记token位置",
+        "C. 增加模型容量",
+        "D. 用于分词"
+      ],
+      "correct": 0,
+      "explanation": "**Segment Embeddings**：用于区分句子对中的两个句子。输入：[CLS] SentA [SEP] SentB [SEP]，segment IDs为0和1。帮助模型理解句子边界和关系，对NLI、QA等任务重要。只有两种segment（A和B），通过相加融入token表示。"
+    },
+    {
+      "id": 146,
+      "type": "多选",
+      "difficulty": "medium",
+      "question": "以下哪些是BERT的变体或改进模型？（多选）",
+      "options": [
+        "A. RoBERTa",
+        "B. ALBERT",
+        "C. ELECTRA",
+        "D. GPT-2"
+      ],
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "**BERT家族**：RoBERTa（训练优化）、ALBERT（参数共享）、ELECTRA（判别式训练）都是BERT的改进。GPT-2是独立的生成式模型，使用Decoder架构，与BERT的Encoder架构不同，不是BERT变体。"
+    },
+    {
+      "id": 147,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BERT在微调(Fine-tuning)时，学习率通常应该：",
+      "options": [
+        "A. 和预训练一样大",
+        "B. 比预训练小很多（如1e-5到5e-5）",
+        "C. 比预训练大",
+        "D. 学习率不重要"
+      ],
+      "correct": 1,
+      "explanation": "**Fine-tuning学习率**：2e-5到5e-5，比预训练小5-10倍。原因：预训练权重已经很好，大学习率会破坏已学知识（catastrophic forgetting）。小学习率让模型缓慢适应新任务，保留预训练知识。配合warmup和线性衰减效果最佳。"
+    },
+    {
+      "id": 148,
+      "type": "选择",
+      "difficulty": "hard",
+      "question": "BERT-large和BERT-base的主要区别是什么？",
+      "options": [
+        "A. BERT-large只是参数更多",
+        "B. BERT-large有24层、1024维、16头，BERT-base有12层、768维、12头",
+        "C. BERT-large使用不同的预训练任务",
+        "D. BERT-large速度更快"
+      ],
+      "correct": 1,
+      "explanation": "**BERT-base vs BERT-large**：\n- BERT-base: 12层、768维、12头、110M参数\n- BERT-large: 24层、1024维、16头、340M参数\nLarge模型效果更好（GLUE +2%），但训练和推理都慢3倍，需要更多GPU内存。预训练任务和架构相同，只是规模不同。"
+    },
+    {
+      "id": 149,
+      "type": "选择",
+      "difficulty": "hard",
+      "question": "关于BERT的位置编码，以下说法正确的是：",
+      "options": [
+        "A. BERT使用固定的sin/cos位置编码",
+        "B. BERT使用可学习的位置编码",
+        "C. BERT不使用位置编码",
+        "D. BERT的位置编码是通过attention计算的"
+      ],
+      "correct": 1,
+      "explanation": "**BERT的Position Embeddings**：使用可学习的nn.Embedding(max_len=512, d_model=768)，而非Transformer原论文的sin/cos。优点：可以学习任务特定的位置表示；缺点：无法外推到>512的序列。与Token和Segment Embeddings相加后输入模型。"
+    },
+    {
+      "id": 150,
+      "type": "多选",
+      "difficulty": "hard",
+      "question": "BERT的优化器和训练技巧有哪些？（多选）",
+      "options": [
+        "A. AdamW优化器",
+        "B. Learning rate warmup",
+        "C. Gradient clipping",
+        "D. Label smoothing"
+      ],
+      "correct": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "**BERT训练技巧（全选）**：\n- AdamW: 解耦weight decay，lr=1e-4（预训练）/2e-5（微调）\n- Warmup: 4000-10000步，防止初期发散\n- Gradient clipping: max_norm=1.0，防止梯度爆炸\n- Label smoothing: ε=0.1，防止过度自信\n还有：dropout=0.1、weight_decay=0.01、batch_size=256等。"
+    },
+    {
+      "id": 151,
+      "type": "选择",
+      "difficulty": "hard",
+      "question": "BERT的预训练需要多长时间和多少计算资源？",
+      "options": [
+        "A. 单GPU几天就够",
+        "B. BERT-base: 4天（16个TPU），BERT-large: 4天（64个TPU）",
+        "C. 需要几个月",
+        "D. 普通电脑就能训练"
+      ],
+      "correct": 1,
+      "explanation": "**BERT预训练成本**：BERT-base在16个Cloud TPU上训练4天，BERT-large在64个TPU上训练4天。计算量巨大（~10^20 FLOPS），普通GPU需要数月。这就是为什么大家都用预训练模型而不是从头训练。RoBERTa用了更多资源（500K steps on 1024 GPUs）效果更好。预训练成本是NLP民主化的障碍。"
+    }
+  ]
+}

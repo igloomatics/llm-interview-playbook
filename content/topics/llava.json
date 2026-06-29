@@ -1,0 +1,78 @@
+{
+  "slug": "llava",
+  "label": "LLaVA",
+  "category": "多模态",
+  "order": 500,
+  "intro": {
+    "title": "LLaVA",
+    "subtitle": "Large Language and Vision Assistant",
+    "description": "LLaVA由微软和威斯康星大学在2023年提出，是一个端到端训练的多模态对话模型，将视觉编码器与大语言模型连接。\n\n**核心设计：**\n- **简单高效的架构**：CLIP视觉编码器 + 投影层 + Vicuna LLM\n- **指令微调数据**：使用GPT-4生成的高质量多模态指令数据\n- **端到端训练**：联合优化视觉和语言理解\n- **对话能力**：支持多轮视觉问答对话\n\n**关键特性：**\n- 强大的视觉理解和推理能力\n- 遵循复杂的多模态指令\n- 详细的图像描述生成\n- 视觉常识推理\n\n**训练策略：**\n- 预训练：对齐视觉特征和语言空间\n- 指令微调：提升对话和任务执行能力\n\nLLaVA展示了如何通过简单的架构和高质量数据构建强大的多模态助手。",
+    "image": "Transformer.png"
+  },
+  "questions": [
+    {
+      "id": 194,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "LLaVA的全称是什么？",
+      "options": [
+        "A. Large Language and Vision Assistant",
+        "B. Language Learning Visual Assistant",
+        "C. Large Language Vision Architecture",
+        "D. Linear Language Visual Attention"
+      ],
+      "correct": 0,
+      "explanation": "**LLaVA全称**：Large Language and Vision Assistant（大型语言和视觉助手）\n\n**名称含义**：\n- **Large Language**：基于大型语言模型\n- **Vision**：具备视觉理解能力\n- **Assistant**：面向助手/对话应用\n\n**核心定位**：\n将视觉理解能力集成到对话式AI助手中，实现多模态交互。"
+    },
+    {
+      "id": 195,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "LLaVA的主要架构组成包括哪些？",
+      "options": [
+        "A. 图像编码器 + 文本编码器 + 分类器",
+        "B. 视觉编码器 + 投影层 + 语言模型",
+        "C. CNN + RNN + Transformer",
+        "D. 编码器 + 解码器 + 注意力机制"
+      ],
+      "correct": 1,
+      "explanation": "**LLaVA架构组成**：\n\n**1. 视觉编码器**：\n```python\nvision_encoder = CLIPVisionModel.from_pretrained(\"openai/clip-vit-large-patch14\")\nimage_features = vision_encoder(images)\n```\n- 提取图像的视觉特征\n- 通常使用CLIP ViT模型\n\n**2. 投影层**：\n```python\n# 简单的线性投影或MLP\nclass VisionProjector(nn.Module):\n    def __init__(self, vision_dim=1024, llm_dim=4096):\n        self.projection = nn.Linear(vision_dim, llm_dim)\n```\n- 将视觉特征映射到LLM空间\n- 可训练的对齐模块\n\n**3. 语言模型**：\n```python\nllm = LlamaForCausalLM.from_pretrained(\"lmsys/vicuna-7b-v1.5\")\n\n# 多模态输入处理\nvision_embeds = self.projector(vision_features)\ntext_embeds = self.llm.get_input_embeddings()(text_tokens)\ninputs_embeds = torch.cat([vision_embeds, text_embeds], dim=1)\n```\n- 处理多模态输入，生成回复\n- 支持指令跟随和对话"
+    },
+    {
+      "id": 196,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "LLaVA的训练分为哪两个主要阶段？",
+      "options": [
+        "A. 预训练和微调",
+        "B. 特征对齐预训练和视觉指令微调",
+        "C. 视觉训练和语言训练",
+        "D. 编码器训练和解码器训练"
+      ],
+      "correct": 1,
+      "explanation": "**LLaVA的两阶段训练**：\n\n**阶段1：特征对齐预训练**\n- **目标**：学习视觉-语言基本对齐\n- **数据**：图像描述对（CC3M等）\n- **策略**：冻结视觉编码器和LLM，只训练投影层\n- **任务**：图像描述生成\n\n**阶段2：视觉指令微调**\n- **目标**：学习遵循多模态指令\n- **数据**：GPT-4生成的指令-回答对\n- **策略**：投影层+LLM可训练\n- **任务**：多样化的视觉指令跟随\n\n**关键特点**：\n- 两阶段渐进式学习\n- 数据质量重于数量\n- 充分利用预训练模型"
+    },
+    {
+      "id": 197,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "LLaVA如何处理视觉指令数据的生成？",
+      "options": [
+        "A. 完全人工标注",
+        "B. 使用GPT-4根据图像和现有数据生成多样化指令",
+        "C. 从其他多模态模型迁移",
+        "D. 使用传统的数据增强技术"
+      ],
+      "correct": 1,
+      "explanation": "**LLaVA视觉指令数据生成**：\n\n**核心方法**：利用GPT-4生成多样化指令\n\n**生成流程**：\n\n1. **基础数据**：图像+描述\n2. **GPT-4生成**：基于描述生成多样化问答\n3. **任务覆盖**：\n   - 对象识别和计数\n   - 空间关系描述\n   - 活动和动作识别\n   - 情感和审美分析\n   - 推理和推断\n\n```python\nprompt = f\"\"\"\n基于图像描述: \"{caption}\"\n\n生成多样化的对话式问答对，包括：\n- 视觉细节和对象\n- 空间关系和布局\n- 活动和动作\n- 情感和审美\n- 推理和推断\n\"\"\"\n\nresponse = gpt4.generate(prompt)\n```\n\n**优势**：\n- 高质量且多样化\n- 成本低于人工标注\n- 可快速扩展到新领域"
+    },
+    {
+      "id": 198,
+      "type": "简答",
+      "difficulty": "medium",
+      "question": "LLaVA与BLIP-2、GPT-4V等模型相比有什么优缺点？",
+      "answer": "优点：完全开源、指令跟随能力强、部署灵活、社区活跃。缺点：相比GPT-4V性能有差距、OCR能力较弱、需要更多计算资源、在某些复杂推理任务上表现不如闭源模型",
+      "explanation": "**LLaVA优缺点对比**：\n\n**vs BLIP-2**：\n- **LLaVA优势**：对话能力更强、架构更简洁、完全开源\n- **BLIP-2优势**：理解任务表现更好、数据效率更高\n\n**vs GPT-4V**：\n- **LLaVA优势**：\n  - 完全开源，无使用限制\n  - 本地部署，无API费用\n  - 数据隐私保护\n  - 可深度定制\n\n- **GPT-4V优势**：\n  - 综合性能更强\n  - 复杂推理能力更好\n  - OCR和图表理解更优\n  - 多语言支持更完善\n\n**应用场景选择**：\n\n**选择LLaVA**：\n- 需要定制化的应用\n- 对数据隐私要求高\n- 研究和教学用途\n- 长期大规模使用\n- 开源社区贡献\n\n**选择GPT-4V**：\n- 需要最高准确性\n- 复杂专业推理\n- 快速原型开发\n- 预算充足的商业应用"
+    }
+  ]
+}

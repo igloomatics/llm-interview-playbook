@@ -1,0 +1,50 @@
+{
+  "slug": "blip2",
+  "label": "BLIP2",
+  "category": "多模态",
+  "order": 400,
+  "intro": {
+    "title": "BLIP-2",
+    "subtitle": "Bootstrapping Language-Image Pre-training with Frozen Models",
+    "description": "BLIP-2是BLIP的升级版，通过冻结预训练模型并引入Q-Former来高效连接视觉和语言模态。\n\n**核心创新：**\n- **Q-Former查询机制**：使用可学习的query tokens提取视觉特征\n- **两阶段预训练**：\n  1. 视觉-语言表示学习\n  2. 视觉到语言的生成学习\n- **冻结模型策略**：冻结图像编码器和LLM，只训练Q-Former\n- **高效训练**：大幅减少可训练参数\n\n**技术优势：**\n- 参数效率高，训练成本低\n- 可以灵活组合不同的视觉模型和LLM\n- 在VQA、图像描述等任务上表现优异\n- 支持零样本图像到文本生成\n\nBLIP-2展示了如何高效利用已有的大模型构建强大的多模态系统。",
+    "image": "Transformer.png"
+  },
+  "questions": [
+    {
+      "id": 191,
+      "type": "选择",
+      "difficulty": "easy",
+      "question": "BLIP-2相比BLIP最重要的创新是什么？",
+      "options": [
+        "A. 更大的模型参数量",
+        "B. 引入Q-Former作为模态桥梁",
+        "C. 使用更多的训练数据",
+        "D. 改进的损失函数"
+      ],
+      "correct": 1,
+      "explanation": "**BLIP-2的核心创新：Q-Former（Querying Transformer）**\n\n**设计动机**：\n- 解决视觉和语言模态的gap\n- 充分利用预训练的大型LLM\n- 避免从头训练大模型的巨大成本\n\n**Q-Former架构**：\n```python\nclass QFormer:\n    def __init__(self):\n        self.query_tokens = nn.Parameter(torch.randn(32, hidden_dim))  # 可学习查询\n        self.transformer = BertModel()  # 基于BERT\n        \n    def forward(self, image_features):\n        # Query tokens与图像特征交互\n        outputs = self.transformer(\n            query_embeds=self.query_tokens,\n            encoder_hidden_states=image_features,\n            use_cross_attention=True\n        )\n        return outputs.last_hidden_state\n```\n\n**关键作用**：\n1. **模态对齐**：将视觉特征转换为文本LLM能理解的表示\n2. **信息压缩**：从大量图像patch中提取关键信息\n3. **接口标准化**：为不同LLM提供统一接口\n4. **效率提升**：只需训练轻量级Q-Former，无需微调大型LLM"
+    },
+    {
+      "id": 192,
+      "type": "选择",
+      "difficulty": "medium",
+      "question": "BLIP-2的训练采用了什么策略来利用大型语言模型？",
+      "options": [
+        "A. 完全微调整个模型",
+        "B. 冻结预训练模型，只训练Q-Former",
+        "C. 只微调语言模型的最后几层",
+        "D. 使用知识蒸馏"
+      ],
+      "correct": 1,
+      "explanation": "**BLIP-2的冻结训练策略**：\n\n**核心思想**：保持预训练模型不变，只训练连接桥梁\n\n**具体实现**：\n```python\nclass BLIP2:\n    def __init__(self):\n        # 冻结的组件\n        self.image_encoder = ViT().eval()  # 冻结\n        self.llm = T5ForConditionalGeneration.from_pretrained(\"t5-xl\").eval()  # 冻结\n        \n        # 可训练的组件\n        self.qformer = QFormer()  # 只有这个训练\n        \n        # 冻结参数\n        for param in self.image_encoder.parameters():\n            param.requires_grad = False\n        for param in self.llm.parameters():\n            param.requires_grad = False\n```\n\n**冻结策略优势**：\n\n**1. 计算效率**：\n- 只需计算Q-Former的梯度\n- 大幅减少显存需求\n- 训练速度显著提升\n\n**2. 稳定性**：\n- 避免破坏预训练模型的知识\n- 减少灾难性遗忘风险\n- 训练过程更稳定\n\n**3. 可复用性**：\n- 同一个Q-Former可适配不同LLM\n- 便于模块化设计和升级\n- 降低重复训练成本\n\n**参数对比**：\n- 总参数：~7B（主要是冻结的LLM）\n- 可训练参数：~188M（仅Q-Former）\n- 训练效率提升：>10x"
+    },
+    {
+      "id": 193,
+      "type": "简答",
+      "difficulty": "medium",
+      "question": "Q-Former的设计原理是什么？它如何解决视觉-语言模态gap问题？",
+      "answer": "Q-Former使用可学习的query tokens通过cross-attention从图像中提取信息，充当视觉和语言模态的桥梁。它将高维图像特征压缩为固定数量的语义tokens，便于LLM理解",
+      "explanation": "**Q-Former设计原理详解**：\n\n**核心机制**：\n\n**1. 可学习的Query Tokens**：\n```python\n# 32个可学习的查询向量\nself.query_tokens = nn.Parameter(torch.randn(1, 32, 768))\n```\n- 类似\"主动提问\"机制\n- 通过训练学会从图像中提取什么信息\n\n**2. 三种注意力机制**：\n```python\n# Self-attention: Query之间交互\nqueries = self_attention(queries)\n\n# Cross-attention: Query从图像提取信息  \nqueries = cross_attention(\n    query=queries,\n    key_value=image_features\n)\n\n# Feed-forward: 非线性变换\nqueries = feed_forward(queries)\n```\n\n**3. 信息压缩**：\n- 输入：256个图像patch\n- 输出：32个语义token\n- 去除冗余，保留关键信息\n\n**解决模态gap的方式**：\n\n**语义对齐**：\n- Query学习语言概念对应的视觉模式\n- 建立视觉-语言的映射关系\n\n**结构转换**：\n- 空间邻近 → 语义相关\n- 视觉相似 → 概念相似\n- 位置信息 → 语法结构\n\n**动态适应**：\n- 不同query关注不同视觉方面\n- 根据下游任务调整策略"
+    }
+  ]
+}

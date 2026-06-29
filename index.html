@@ -1398,6 +1398,26 @@
 
         // 专题介绍数据
         const topicIntros = {
+            '大模型推理与部署': {
+                title: '大模型推理与部署',
+                subtitle: '期末试卷精解 · KV Cache / RoPE / 量化 / FlashAttention / 投机解码 / 系统优化',
+                description: `本薄册整理自一份《大模型推理与部署期末试卷》，把**题目与参考答案、解析一一对照**，覆盖推理部署最核心的考点。
+
+**覆盖专题：**
+- **Attention 复杂度**：时间 O(n²d)、空间 O(n²)
+- **KV Cache**：把每步 Decode 从 O(n²d) 降到 O(nd)；显存估算
+- **MHA / MQA / GQA**：KV 头数与读取量的关系
+- **RoPE**：相对位置内积、NTK-aware 长度外推
+- **Prefill / Decode**：Compute-bound vs Memory-bound、Roofline
+- **量化**：GPTQ / AWQ / SmoothQuant、激活离群点
+- **投机解码**：拒绝采样保证输出严格服从 p、加速比
+- **FlashAttention**：Tiling + Recomputation，IO O(N²d²/M)
+- **系统工程**：PagedAttention、Continuous / Chunked Batching、KV Offloading、Prefix Caching、TP/PP/SP
+
+**题型分布：** 选择题 12 + 填空题 6 + 简答/解答题 6（含系统设计压轴题）。
+
+> 配套长读版见仓库 \`book/llm-inference-exam/\`。刷题查漏补缺，看书构建体系。`
+            },
             'Transformer入门': {
                 title: 'Transformer',
                 subtitle: 'Attention Is All You Need',
@@ -2195,6 +2215,21 @@ LLaVA展示了如何通过简单的架构和高质量数据构建强大的多模
                                 <span className="category-label">强化学习</span>
                                 <div className="btn-group">
                                     {['Bandits', 'PG', 'Q-Learning', '策略优化', '人类对齐'].map(topic => (
+                                        <button
+                                            key={topic}
+                                            className={`btn ${selectedTopic === topic ? 'active' : ''}`}
+                                            onClick={() => handleTopicChange(topic)}
+                                        >
+                                            {topic}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            {/* 推理与部署 */}
+                            <div className="topic-row">
+                                <span className="category-label">推理部署</span>
+                                <div className="btn-group">
+                                    {['大模型推理与部署'].map(topic => (
                                         <button
                                             key={topic}
                                             className={`btn ${selectedTopic === topic ? 'active' : ''}`}
