@@ -22,7 +22,7 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     
-    <script src="questions.js"></script>
+    <script src="questions.js?v=ml-training"></script>
     <style>
         :root {
             --bg: #fafafa;
@@ -1397,7 +1397,18 @@
         };
 
         // 专题介绍数据
+        const mlTrainingTopic = '机器学习训练与泛化';
         const topicIntros = {
+            [mlTrainingTopic]: {
+                title: mlTrainingTopic,
+                subtitle: '从一次参数更新到一次独立测试 · 基础卷与中等卷',
+                description: `同一套房子，面积从平方米改用百平方米表示，模型预测完全相同，为什么 L2 惩罚却会改变？从这些小例子出发，练习用计算检验直觉。
+
+- **基础卷**　从任务类型、交叉熵和梯度下降入手，区分训练集、验证集与测试集。
+- **中等卷**　手算交叉验证的更新次数、反向传播的梯度，诊断过拟合和数据泄漏。
+
+每卷 23 题，含 10 道单选、10 道填空和 3 道简答。单选提交后判分，填空和简答可先在纸上作答，再展开参考答案。按每题 4、3、10 分自评，每卷满分 100 分。`
+            },
             '大模型推理与部署': {
                 title: '大模型推理与部署',
                 subtitle: '期末试卷精解 · KV Cache / RoPE / 量化 / FlashAttention / 投机解码 / 系统优化',
@@ -1676,7 +1687,10 @@ LLaVA展示了如何通过简单的架构和高质量数据构建强大的多模
 
         function TransformerQuiz() {
             const [selectedDifficulty, setSelectedDifficulty] = useState('全部');
-            const [selectedTopic, setSelectedTopic] = useState('全部');
+            const [selectedTopic, setSelectedTopic] = useState(() =>
+                new URLSearchParams(window.location.search).get('deck') === 'ml-training'
+                    ? mlTrainingTopic : '全部'
+            );
             const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
             const [userAnswers, setUserAnswers] = useState([]);
             const [showFeedback, setShowFeedback] = useState(false);
@@ -1686,7 +1700,7 @@ LLaVA展示了如何通过简单的架构和高质量数据构建强大的多模
             const [showFullCode, setShowFullCode] = useState(false);
             const [wrongAnswerIds, setWrongAnswerIds] = useState(new Set());
             const [showWrongAnswersOnly, setShowWrongAnswersOnly] = useState(false);
-            const [showTopicIntro, setShowTopicIntro] = useState(false); // 新增：控制专题介绍显示
+            const [showTopicIntro, setShowTopicIntro] = useState(Boolean(topicIntros[selectedTopic]));
             const [shuffledOrder, setShuffledOrder] = useState(null); // 新增：保存打乱后的题目顺序
             const [isOpeningBook, setIsOpeningBook] = useState(false);
             const [openingBookTopic, setOpeningBookTopic] = useState('');
@@ -1948,6 +1962,10 @@ LLaVA展示了如何通过简单的架构和高质量数据构建强大的多模
             };
 
             const handleTopicChange = (topic) => {
+                setSelectedDifficulty('全部');
+                setCurrentQuestionIndex(0);
+                setUserAnswers([]);
+                setIsCorrect(false);
                 setSelectedTopic(topic);
                 if (topic !== '全部') {
                     setOpeningBookTopic(topic);
@@ -2203,6 +2221,12 @@ LLaVA展示了如何通过简单的架构和高质量数据构建强大的多模
                                         经典机器学习
                                     </button>
                                     <button
+                                        className={`btn ${selectedTopic === mlTrainingTopic ? 'active' : ''}`}
+                                        onClick={() => handleTopicChange(mlTrainingTopic)}
+                                    >
+                                        {mlTrainingTopic}
+                                    </button>
+                                    <button
                                         className={`btn ${selectedTopic === '深度学习基础' ? 'active' : ''}`}
                                         onClick={() => handleTopicChange('深度学习基础')}
                                     >
@@ -2306,9 +2330,22 @@ LLaVA展示了如何通过简单的架构和高质量数据构建强大的多模
                             )}
 
                             <div className="topic-intro-actions">
-                                <button className="start-quiz-btn" onClick={startQuiz}>
-                                    翻开做题
-                                </button>
+                                {selectedTopic === mlTrainingTopic && !showWrongAnswersOnly ? (
+                                    <div className="btn-group">
+                                        {['easy', 'medium'].map(level => (
+                                            <button key={level} className="start-quiz-btn" onClick={() => {
+                                                setSelectedDifficulty(level);
+                                                startQuiz();
+                                            }}>
+                                                {level === 'easy' ? '基础卷' : '中等卷'}
+                                            </button>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <button className="start-quiz-btn" onClick={startQuiz}>
+                                        翻开做题
+                                    </button>
+                                )}
                             </div>
                         </div>
                     )}

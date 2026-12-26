@@ -1,7 +1,7 @@
 {
   "generatedFrom": "content/topics/*.json",
-  "totalDecks": 17,
-  "totalQuestions": 189,
+  "totalDecks": 18,
+  "totalQuestions": 235,
   "categories": [
     {
       "category": "NLP",
@@ -104,6 +104,15 @@
           "order": 100,
           "count": 10,
           "hasIntro": false
+        },
+        {
+          "slug": "ml-training",
+          "label": "机器学习训练与泛化",
+          "category": "前置理论",
+          "order": 150,
+          "count": 46,
+          "hasIntro": true,
+          "subtitle": "从一次参数更新到一次独立测试 · 基础卷与中等卷"
         },
         {
           "slug": "deep-learning-basics",

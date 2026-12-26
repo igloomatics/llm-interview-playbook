@@ -32,11 +32,17 @@
 
 题库目前包含：
 
-- **166 道题**
-- **17 个专题**（如 Transformer 入门/进阶、手撕 Transformer、BERT、ViT、CLIP、BLIP、强化学习、人类对齐等）
+- **235 道题**
+- **18 个专题**（如 Transformer 入门/进阶、手撕 Transformer、BERT、ViT、CLIP、BLIP、强化学习、人类对齐等）
 - **8 种题型**（选择、多选、代码填空、代码默写、填空、简答、提示、简介）
 
 ---
+
+## 机器学习训练与泛化
+
+[打开题册](https://igloomatics.github.io/llm-interview-playbook/?deck=ml-training) · [查看题库源文件](content/topics/ml-training.json)
+
+从「前置理论」进入基础卷或中等卷。每卷 10 道单选、10 道填空、3 道简答。基础卷练习损失与梯度计算，中等卷结合房价预测、设备故障识别等场景，练习交叉验证、正则化和数据泄漏诊断。单选提交后判分，填空与简答可展开答案自评。
 
 ## 功能亮点
 
